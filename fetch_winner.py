@@ -44,7 +44,7 @@ def get_youtube_videos():
     return results
 
 def get_reddit_videos():
-    url = "".join(["https://", "www.reddit.", "com/r/videos/top.json?t=day&limit=10"])
+    url = "".join(["https://", "www.reddit.", "com/r/videos/top.json?t=day&limit=15"])
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 VideoOfTheDayBot/1.0"})
     try:
         res = urllib.request.urlopen(req)
@@ -88,7 +88,6 @@ def main():
         print("No videos fetched.")
         return
 
-    # Load previous winner and existing history before overwriting
     history = []
     if os.path.exists("winner.json"):
         try:
@@ -124,4 +123,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
