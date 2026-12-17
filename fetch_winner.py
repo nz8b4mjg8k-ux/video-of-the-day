@@ -88,6 +88,27 @@ def main():
         print("No videos fetched.")
         return
 
+    # Load previous winner and existing history before overwriting
+    history = []
+    if os.path.exists("winner.json"):
+        try:
+            with open("winner.json", "r", encoding="utf-8") as f:
+                old_data = json.load(f)
+            history = old_data.get("history", [])
+            if "title" in old_data and "updated_date" in old_data:
+                if not any(h.get("id") == old_data.get("id") and h.get("updated_date") == old_data.get("updated_date") for h in history):
+                    history.insert(0, {
+                        "updated_date": old_data["updated_date"],
+                        "title": old_data["title"],
+                        "channel": old_data.get("channel", ""),
+                        "score": old_data.get("score", 0),
+                        "views": old_data.get("views", ""),
+                        "source": old_data.get("source", ""),
+                        "original_url": old_data.get("original_url", "")
+                    })
+        except Exception:
+            pass
+
     winner = max(candidates, key=lambda x: x["score"])
     winner["updated_date"] = datetime.datetime.now(datetime.timezone.utc).strftime("%B %d, %Y")
     winner["summary"] = (
@@ -95,6 +116,7 @@ def main():
         f"Posted by {winner['channel']} just {winner['hours_old']} hours ago, it surged to "
         f"{winner['views']} and {winner['likes']} across {winner['source']}."
     )
+    winner["history"] = history[:30]
 
     with open("winner.json", "w", encoding="utf-8") as f:
         json.dump(winner, f, indent=2)
@@ -102,3 +124,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
