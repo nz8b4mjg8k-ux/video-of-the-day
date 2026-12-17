@@ -65,8 +65,8 @@ def get_reddit_videos():
             hours_old = max((now_ts - p.get("created_utc", now_ts)) / 3600.0, 1.0)
 
             score = round(((upvotes * 120) + (comments * 250)) / (hours_old ** 1.15), 2)
-                       embed_base = "".join(["https://", "www.youtube.", "com/embed/"])
-                       reddit_base = "".join(["https://", "www.reddit.", "com"])
+            embed_base = "".join(["https://", "www.youtube.", "com/embed/"])
+            reddit_base = "".join(["https://", "www.reddit.", "com"])
 
             results.append({
                 "source": "Reddit (r/videos)",
