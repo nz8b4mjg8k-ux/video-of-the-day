@@ -8,7 +8,7 @@ YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY")
 def get_youtube_videos():
     if not YOUTUBE_API_KEY:
         return []
-    base = "https://" + "https://googleapis.com"
+      base = "".join(["https://", "www.googleapis.", "com/youtube/v3/videos"])
     url = f"{base}?part=snippet,statistics&chart=mostPopular&regionCode=US&maxResults=15&key={YOUTUBE_API_KEY}"
     req = urllib.request.urlopen(url)
     data = json.loads(req.read().decode("utf-8"))
@@ -26,8 +26,8 @@ def get_youtube_videos():
         hours_old = max((now - pub_time).total_seconds() / 3600.0, 1.0)
 
         score = round((views + (likes * 15) + (comments * 30)) / (hours_old ** 1.15), 2)
-        embed_base = "https://" + "https://youtube.com"
-        watch_base = "https://" + "https://youtube.com"
+        embed_base = "".join(["https://", "www.youtube.", "com/embed/"])
+        watch_base = "".join(["https://", "www.youtube.", "com/watch?v="])
 
         results.append({
             "source": "YouTube",
@@ -44,7 +44,7 @@ def get_youtube_videos():
     return results
 
 def get_reddit_videos():
-    url = "https://" + "https://reddit.com"
+    url = "".join(["https://", "www.reddit.", "com/r/videos/top.json?t=day&limit=10"])
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 VideoOfTheDayBot/1.0"})
     try:
         res = urllib.request.urlopen(req)
@@ -58,15 +58,15 @@ def get_reddit_videos():
     for post in data.get("data", {}).get("children", []):
         p = post.get("data", {})
         post_url = p.get("url", "")
-        if "https://youtube.com" in post_url or "youtu.be/" in post_url:
+              if "youtube." in post_url or "youtu." in post_url:
             vid_id = post_url.split("v=")[-1].split("&")[0] if "v=" in post_url else post_url.split("/")[-1].split("?")[0]
             upvotes = int(p.get("ups", 0))
             comments = int(p.get("num_comments", 0))
             hours_old = max((now_ts - p.get("created_utc", now_ts)) / 3600.0, 1.0)
 
             score = round(((upvotes * 120) + (comments * 250)) / (hours_old ** 1.15), 2)
-            embed_base = "https://" + "https://youtube.com"
-            reddit_base = "https://" + "https://reddit.com"
+                       embed_base = "".join(["https://", "www.youtube.", "com/embed/"])
+                       reddit_base = "".join(["https://", "www.reddit.", "com"])
 
             results.append({
                 "source": "Reddit (r/videos)",
