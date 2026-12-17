@@ -8,7 +8,7 @@ YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY")
 def get_youtube_videos():
     if not YOUTUBE_API_KEY:
         return []
-      base = "".join(["https://", "www.googleapis.", "com/youtube/v3/videos"])
+    base = "".join(["https://", "www.googleapis.", "com/youtube/v3/videos"])
     url = f"{base}?part=snippet,statistics&chart=mostPopular&regionCode=US&maxResults=15&key={YOUTUBE_API_KEY}"
     req = urllib.request.urlopen(url)
     data = json.loads(req.read().decode("utf-8"))
