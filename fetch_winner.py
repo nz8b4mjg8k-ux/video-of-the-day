@@ -58,7 +58,7 @@ def get_reddit_videos():
     for post in data.get("data", {}).get("children", []):
         p = post.get("data", {})
         post_url = p.get("url", "")
-            if "youtube." in post_url or "youtu." in post_url:
+        if "youtube." in post_url or "youtu." in post_url:
             vid_id = post_url.split("v=")[-1].split("&")[0] if "v=" in post_url else post_url.split("/")[-1].split("?")[0]
             upvotes = int(p.get("ups", 0))
             comments = int(p.get("num_comments", 0))
