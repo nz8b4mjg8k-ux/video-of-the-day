@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Viral #1 — Today's Top Video</title>
+  <title>VIBV — Viral Index: Best Video of the Day</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
     .container { max-width: 760px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 24px; }
-    .badge { background: #ef4444; color: white; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; }
-    h1 { margin: 10px 0 4px; font-size: 2rem; }
+    .badge { background: #ef4444; color: white; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+    h1 { margin: 10px 0 4px; font-size: 2.1rem; }
+    .subtitle { color: #38bdf8; font-size: 0.9rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
     .date { color: #94a3b8; font-size: 0.95rem; }
     .video-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); background: #000; }
     .video-box iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
@@ -17,8 +18,9 @@
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; text-align: center; }
     .stat { background: #0f172a; padding: 12px; border-radius: 8px; }
     .stat strong { display: block; font-size: 1.1rem; color: #38bdf8; }
-    .sponsor { border: 1px dashed #475569; text-align: center; padding: 16px; border-radius: 12px; margin-top: 20px; color: #cbd5e1; }
-    .sponsor a { color: #0f172a; background: #38bdf8; padding: 10px 20px; border-radius: 8px; display: inline-block; font-weight: bold; text-decoration: none; }
+    .sponsor { border: 1px dashed #475569; text-align: center; padding: 18px; border-radius: 12px; margin-top: 20px; color: #cbd5e1; }
+    .sponsor-active { border: 1px solid #38bdf8; background: #1e293b; text-align: center; padding: 18px; border-radius: 12px; margin-top: 20px; color: #f8fafc; }
+    .btn { color: #0f172a; background: #38bdf8; padding: 10px 20px; border-radius: 8px; display: inline-block; font-weight: bold; text-decoration: none; margin-top: 10px; }
     footer { text-align: center; margin-top: 30px; font-size: 0.85rem; color: #64748b; }
   </style>
 </head>
@@ -26,7 +28,8 @@
   <div class="container">
     <header>
       <span class="badge">Algorithmic Daily Pick</span>
-      <h1>Today's #1 Viral Video</h1>
+      <h1>VIBV — Today's #1 Viral Video</h1>
+      <div class="subtitle">Viral Index: Best Video</div>
       <div class="date" id="date">Loading today's winner...</div>
     </header>
 
@@ -47,11 +50,8 @@
       </p>
     </div>
 
-    <div class="sponsor">
-      <strong>🚀 Sponsor Tomorrow's #1 Video ($10)</strong><br />
-      Put your link, channel, or product right below the #1 viral video on the internet.<br /><br />
-      <a href="PASTE_YOUR_PAYMENT_LINK_HERE" target="_blank">Buy Tomorrow's Spot ($10) →</a>
-    </div>
+    <!-- Sponsor Box -->
+    <div id="sponsor-container"></div>
 
     <div class="card" id="archive-box" style="display:none;">
       <h3 style="margin-top:0; font-size:1.1rem; color:#94a3b8;">📜 Previous Daily Winners</h3>
@@ -59,11 +59,42 @@
     </div>
 
     <footer>
-      Updated automatically every 24 hours using public velocity data. Videos are embedded via official platform players and belong to their respective creators.
+      VIBV (Viral Index: Best Video) updates automatically every 24 hours using public velocity data. Videos belong to their respective creators.
     </footer>
   </div>
 
   <script>
+    const bookingUrl = ["https://", "buymeacoffee.", "com/vibv/e/611710"].join("");
+
+    const todaySponsor = {
+      name: "",
+      pitch: "",
+      url: ""
+    };
+
+    const sponsorBox = document.getElementById('sponsor-container');
+    if (todaySponsor.name) {
+      sponsorBox.innerHTML = `
+        <div class="sponsor-active">
+          <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:#38bdf8; font-weight:bold;">⭐ Today's Featured Sponsor</div>
+          <h3 style="margin:6px 0;">${todaySponsor.name}</h3>
+          <p style="margin:0 0 12px; color:#cbd5e1;">${todaySponsor.pitch}</p>
+          <a href="${todaySponsor.url}" target="_blank" class="btn">Visit Sponsor →</a>
+          <div style="margin-top:14px; padding-top:10px; border-top:1px solid #334155; font-size:0.85rem;">
+            Want your link here next? <a href="${bookingUrl}" target="_blank" style="color:#38bdf8; font-weight:bold; text-decoration:none;">Book an open spot (CA$10/day) →</a>
+          </div>
+        </div>
+      `;
+    } else {
+      sponsorBox.innerHTML = `
+        <div class="sponsor">
+          <strong>🚀 Sponsor a Day on VIBV (CA$10/day)</strong><br />
+          Put your Brand Name, 1-line pitch, and URL right below the #1 viral video on the internet!<br />
+          <a href="${bookingUrl}" target="_blank" class="btn">Book Next Open Spot (CA$10) →</a>
+        </div>
+      `;
+    }
+
     fetch('winner.json?t=' + Date.now())
       .then(res => res.json())
       .then(data => {
