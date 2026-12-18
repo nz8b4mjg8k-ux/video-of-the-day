@@ -1,9 +1,11 @@
 import os
 import json
 import datetime
+from zoneinfo import ZoneInfo
 import urllib.request
 
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY")
+LOCAL_TZ = ZoneInfo("America/New_York")
 
 def get_youtube_videos():
     if not YOUTUBE_API_KEY:
@@ -88,16 +90,19 @@ def main():
         print("No videos fetched.")
         return
 
+    today_str = datetime.datetime.now(LOCAL_TZ).strftime("%B %d, %Y")
     history = []
+
     if os.path.exists("winner.json"):
         try:
             with open("winner.json", "r", encoding="utf-8") as f:
                 old_data = json.load(f)
             history = old_data.get("history", [])
-            if "title" in old_data and "updated_date" in old_data:
-                if not any(h.get("id") == old_data.get("id") and h.get("updated_date") == old_data.get("updated_date") for h in history):
+            old_date = old_data.get("updated_date", "")
+            if "title" in old_data and old_date and old_date != today_str:
+                if not any(h.get("updated_date") == old_date for h in history):
                     history.insert(0, {
-                        "updated_date": old_data["updated_date"],
+                        "updated_date": old_date,
                         "title": old_data["title"],
                         "channel": old_data.get("channel", ""),
                         "score": old_data.get("score", 0),
@@ -109,7 +114,7 @@ def main():
             pass
 
     winner = max(candidates, key=lambda x: x["score"])
-    winner["updated_date"] = datetime.datetime.now(datetime.timezone.utc).strftime("%B %d, %Y")
+    winner["updated_date"] = today_str
     winner["summary"] = (
         f"Selected as today's #1 viral video with a Viral Velocity Score of {winner['score']:,}. "
         f"Posted by {winner['channel']} just {winner['hours_old']} hours ago, it surged to "
@@ -119,7 +124,7 @@ def main():
 
     with open("winner.json", "w", encoding="utf-8") as f:
         json.dump(winner, f, indent=2)
-    print(f"Winner saved: {winner['title']} ({winner['score']})")
+    print(f"Winner saved for {today_str}: {winner['title']} ({winner['score']})")
 
 if __name__ == "__main__":
     main()
