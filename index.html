@@ -161,24 +161,13 @@
     </footer>
   </div>
 
-  <script>
+   <script>
     const bookingUrl = ["https://", "buymeacoffee.", "com/vibv/e/611710"].join("");
     const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
     const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
     let latestData = null;
 
-    const todaySponsor = { name: "", pitch: "", url: "" };
-    const sBox = document.getElementById('sponsor-container');
-    sBox.innerHTML = todaySponsor.name ? `
-      <div class="sponsor-active">
-        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:#38bdf8; font-weight:bold;">⭐ Today's Featured Sponsor</div>
-        <h3 style="margin:6px 0;">${todaySponsor.name}</h3>
-        <p style="margin:0 0 12px; color:#cbd5e1;">${todaySponsor.pitch}</p>
-        <a href="${todaySponsor.url}" target="_blank" class="btn">Visit Sponsor →</a>
-        <div style="margin-top:12px; padding-top:10px; border-top:1px solid #334155; font-size:0.84rem;">
-          Want your link here next? <a href="${bookingUrl}" target="_blank" style="color:#38bdf8; font-weight:bold; text-decoration:none;">Book an open spot (CA$10/day) →</a>
-        </div>
-      </div>` : `
+    document.getElementById('sponsor-container').innerHTML = `
       <div class="sponsor">
         <strong>🚀 Sponsor a Day on VIBV (CA$10/day)</strong><br />
         Put your Brand Name, 1-line pitch, and URL right on the homepage!<br />
@@ -187,9 +176,9 @@
 
     function updateCountdown() {
       const now = new Date();
-      const minsLeft = 59 - now.getMinutes();
-      const secsLeft = 59 - now.getSeconds();
-      document.getElementById('countdown').textContent = `• Next live check in ${String(minsLeft).padStart(2,'0')}:${String(secsLeft).padStart(2,'0')}`;
+      const m = String(59 - now.getMinutes()).padStart(2, '0');
+      const s = String(59 - now.getSeconds()).padStart(2, '0');
+      document.getElementById('countdown').textContent = `• Next live check in ${m}:${s}`;
     }
     setInterval(updateCountdown, 1000);
     updateCountdown();
@@ -202,20 +191,19 @@
       return "";
     }
     function getEmbed(v) { return v.embed_url || (getVidId(v) ? embBase + getVidId(v) : ""); }
-    function getThumb(v) { return v.thumbnail || (getVidId(v) ? `${thmBase}${getVidId(v)}/hqdefault.jpg` : ""); }
+    function getThumb(v) { return v.thumbnail || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
 
     function buildDrawer(v, uid) {
-      return `
-        <button class="drawer-btn" onclick="toggleDrawer('${uid}')">📊 Full Stats</button>
+      return `<button class="drawer-btn" onclick="toggleDrawer('${uid}')">📊 Full Stats</button>
         <div class="full-stats" id="${uid}">
           <div class="fs-row"><span>Exact Views/Votes</span><span>${v.raw_views || v.views || '-'}</span></div>
           <div class="fs-row"><span>Likes / Upvotes</span><span>${v.likes || '-'}</span></div>
           <div class="fs-row"><span>Comments</span><span>${v.comments || '-'}</span></div>
           <div class="fs-row"><span>Engagement Rate</span><span>${v.engagement || '-'}</span></div>
           <div class="fs-row"><span>Channel Subs</span><span>${v.subs || '-'}</span></div>
-          <div class="fs-row"><span>Upload Age</span><span>${v.age || (v.hours_old ? v.hours_old + 'h ago' : '-')}</span></div>
+          <div class="fs-row"><span>Upload Age</span><span>${v.age || '-'}</span></div>
           <div class="fs-row"><span>Source</span><span>${v.source || '-'}</span></div>
-          <div class="fs-row"><span>VIBV Index Score</span><span>${v.score_fmt || (v.score ? Number(v.score).toLocaleString() + ' pts' : '-')}</span></div>
+          <div class="fs-row"><span>VIBV Index Score</span><span>${v.score_fmt || '-'}</span></div>
         </div>`;
     }
 
@@ -231,105 +219,90 @@
       }
     }
 
-    function buildCard(v, tagText, isHot, uid) {
-      const wrapId = `wrap-${uid}`;
-      const emb = getEmbed(v);
-      return `
-        <div class="v-card ${isHot ? 'hot' : ''}">
-          <div class="thumb-wrap" id="${wrapId}" onclick="playInline('${wrapId}', '${emb}')">
-            <img src="${getThumb(v)}" alt="${v.title}" />
-            <span class="pill-tag ${isHot ? 'orange' : ''}">${tagText}</span>
-            <div class="play-btn"><div class="play-circle">▶</div></div>
+    function buildCard(v, tag, isHot, uid) {
+      const wid = `wrap-${uid}`, emb = getEmbed(v);
+      return `<div class="v-card ${isHot ? 'hot' : ''}">
+        <div class="thumb-wrap" id="${wid}" onclick="playInline('${wid}', '${emb}')">
+          <img loading="lazy" src="${getThumb(v)}" alt="${v.title}" />
+          <span class="pill-tag ${isHot ? 'orange' : ''}">${tag}</span>
+          <div class="play-btn"><div class="play-circle">▶</div></div>
+        </div>
+        <div class="v-body">
+          <div>
+            <div class="v-title">${v.title}</div>
+            <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">${v.channel || ''} • ${v.age || ''} • ${v.source || ''}</div>
           </div>
-          <div class="v-body">
-            <div>
-              <div class="v-title">${v.title}</div>
-              <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">${v.channel || ''} • ${v.age || ''} • ${v.source || ''}</div>
+          <div>
+            <div class="mini-stats">
+              <div><strong>${v.views || '-'}</strong><span>Views</span></div>
+              <div><strong>${v.speed || '-'}</strong><span>Speed</span></div>
+              <div><strong>${v.boost || '-'}</strong><span>Boost</span></div>
             </div>
-            <div>
-              <div class="mini-stats">
-                <div><strong>${v.views || '-'}</strong><span>Views</span></div>
-                <div><strong>${v.speed || '-'}</strong><span>Speed</span></div>
-                <div><strong>${v.boost || '-'}</strong><span>Boost</span></div>
-              </div>
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                ${buildDrawer(v, `dr-${uid}`)}
-              </div>
-            </div>
+            ${buildDrawer(v, `dr-${uid}`)}
           </div>
-        </div>`;
+        </div>
+      </div>`;
     }
 
     function renderArchive(items) {
-      const list = document.getElementById('archive-list');
-      list.innerHTML = items.map((v, i) => {
-        const uid = `arch-${i}`;
-        const wrapId = `wrap-${uid}`;
-        const emb = getEmbed(v);
-        return `
-          <div class="arch-item">
-            <div class="arch-top" onclick="playInline('${wrapId}', '${emb}')">
-              <div id="${wrapId}" style="position:relative; width:120px; min-width:120px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000;">
-                <img class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title}" />
-              </div>
-              <div style="flex:1;">
-                <div style="font-size:0.76rem; color:#94a3b8;">${v.updated_date} • ${v.source || ''} • ${v.views || ''} • ${v.speed || ''}</div>
-                <div style="color:#f8fafc; font-weight:bold; font-size:0.94rem; margin:3px 0;">${v.title}</div>
-                <div style="font-size:0.76rem; color:#38bdf8;">▶ Click thumbnail to play inline</div>
-              </div>
-${buildDrawer(v, dr-${uid})}
-`;
-}).join('');
-}
-function filterArchive() {
-if (!latestData || !latestData.history) return;
-const q = document.getElementById('archive-search').value.toLowerCase().trim();
-const filtered = q ? latestData.history.filter(i =>
-(i.title || "").toLowerCase().includes(q) ||
-(i.channel || "").toLowerCase().includes(q) ||
-(i.source || "").toLowerCase().includes(q) ||
-(i.updated_date || "").toLowerCase().includes(q)
-) : latestData.history;
-renderArchive(filtered);
-}
-fetch('winner.json?t=' + Date.now())
-.then(r => r.json())
-.then(d => {
-latestData = d;
-document.getElementById('date').textContent = d.updated_date + (d.last_checked ?  • Checked ${d.last_checked} : '');
-document.getElementById('main-player').src = getEmbed(d);
-document.getElementById('main-title').textContent = d.title;
-document.getElementById('main-chan').textContent = d.channel || '-';
-document.getElementById('main-age').textContent = d.age || (d.hours_old ? d.hours_old + 'h ago' : '-');
-document.getElementById('main-src').textContent = d.source || '-';
-document.getElementById('main-orig').href = d.original_url || '#';
-document.getElementById('main-views').textContent = d.views || '-';
-document.getElementById('main-speed').textContent = d.speed || '-';
-document.getElementById('main-boost').textContent = d.boost || '-';
-document.getElementById('main-drawer-wrap').innerHTML = buildDrawer(d, 'dr-main');
-if (d.daily_top3 && d.daily_top3.length > 0) {
-document.getElementById('daily-race-sec').style.display = 'block';
-document.getElementById('daily-race-grid').innerHTML = d.daily_top3.map((v, i) =>
-buildCard(v, #${i + 1} Today, false, day-${i})
-).join('');
-}
-if (d.hot_60m_top3 && d.hot_60m_top3.length > 0) {
-document.getElementById('hot60-sec').style.display = 'block';
-document.getElementById('hot60-grid').innerHTML = d.hot_60m_top3.map((v, i) =>
-buildCard(v, 🔥 #${i + 1} (60m), true, h60-${i})
-).join('');
-}
-if (d.categories && d.categories.length > 0) {
-document.getElementById('cat-sec').style.display = 'block';
-document.getElementById('cat-grid').innerHTML = d.categories.map((v, i) =>
-buildCard(v, ${v.category_icon} ${v.category_name}, false, cat-${i})
-).join('');
-}
-  if (d.history && d.history.length > 0) {
-          document.getElementById('archive-box').style.display = 'block';
-          filterArchive();
-        }
-      });
+      document.getElementById('archive-list').innerHTML = items.map((v, i) => {
+        const uid = `arch-${i}`, wid = `wrap-${uid}`, emb = getEmbed(v);
+        return `<div class="arch-item">
+          <div class="arch-top" onclick="playInline('${wid}', '${emb}')">
+            <div id="${wid}" style="position:relative; width:120px; min-width:120px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000;">
+              <img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title}" />
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:0.76rem; color:#94a3b8;">${v.updated_date} • ${v.source || ''} • ${v.views || ''}</div>
+              <div style="color:#f8fafc; font-weight:bold; font-size:0.94rem; margin:3px 0;">${v.title}</div>
+              <div style="font-size:0.76rem; color:#38bdf8;">▶ Click thumbnail to play inline</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;">${buildDrawer(v, `dr-${uid}`)}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterArchive() {
+      if (!latestData || !latestData.history) return;
+      const q = document.getElementById('archive-search').value.toLowerCase().trim();
+      renderArchive(q ? latestData.history.filter(i =>
+        (i.title || "").toLowerCase().includes(q) || (i.channel || "").toLowerCase().includes(q) ||
+        (i.source || "").toLowerCase().includes(q) || (i.updated_date || "").toLowerCase().includes(q)
+      ) : latestData.history);
+    }
+
+    fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
+      latestData = d;
+      document.getElementById('date').textContent = d.updated_date + (d.last_checked ? ` • Checked ${d.last_checked}` : '');
+      document.getElementById('main-player').src = getEmbed(d);
+      document.getElementById('main-title').textContent = d.title;
+      document.getElementById('main-chan').textContent = d.channel || '-';
+      document.getElementById('main-age').textContent = d.age || '-';
+      document.getElementById('main-src').textContent = d.source || '-';
+      document.getElementById('main-orig').href = d.original_url || '#';
+      document.getElementById('main-views').textContent = d.views || '-';
+      document.getElementById('main-speed').textContent = d.speed || '-';
+      document.getElementById('main-boost').textContent = d.boost || '-';
+      document.getElementById('main-drawer-wrap').innerHTML = buildDrawer(d, 'dr-main');
+
+      if (d.daily_top3 && d.daily_top3.length) {
+        document.getElementById('daily-race-sec').style.display = 'block';
+        document.getElementById('daily-race-grid').innerHTML = d.daily_top3.map((v, i) => buildCard(v, `#${i + 1} Today`, false, `day-${i}`)).join('');
+      }
+      if (d.hot_60m_top3 && d.hot_60m_top3.length) {
+        document.getElementById('hot60-sec').style.display = 'block';
+        document.getElementById('hot60-grid').innerHTML = d.hot_60m_top3.map((v, i) => buildCard(v, `🔥 #${i + 1} (60m)`, true, `h60-${i}`)).join('');
+      }
+      if (d.categories && d.categories.length) {
+        document.getElementById('cat-sec').style.display = 'block';
+        document.getElementById('cat-grid').innerHTML = d.categories.map((v, i) => buildCard(v, `${v.category_icon} ${v.category_name}`, false, `cat-${i}`)).join('');
+      }
+      if (d.history && d.history.length) {
+        document.getElementById('archive-box').style.display = 'block';
+        filterArchive();
+      }
+    });
   </script>
 </body>
 </html>
