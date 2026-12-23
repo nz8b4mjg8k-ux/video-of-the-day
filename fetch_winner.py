@@ -109,8 +109,8 @@ def get_youtube_trending(category_id=None, max_results=25, use_outlier=False, ma
         return parse_yt_items(items, subs_map, "YouTube Breakout" if use_outlier else "YouTube", use_outlier, max_subs)
     except Exception:
         return []
-        def get_youtube_last_hour():
-    if not YOUTUBE_API_KEY:
+def get_youtube_last_hour():
+        if not YOUTUBE_API_KEY:
         return []
     now = datetime.datetime.now(datetime.timezone.utc)
     one_hour_ago = (now - datetime.timedelta(minutes=60)).strftime("%Y-%m-%dT%H:%M:%SZ")
