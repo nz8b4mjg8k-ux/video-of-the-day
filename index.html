@@ -200,15 +200,20 @@
       if (el) el.classList.toggle('open');
     }
 
-        let activeWrap = null, activeHtml = "";
+        function pauseAllPlayers(exceptFrame) {
+      document.querySelectorAll('iframe').forEach(f => {
+        if (f !== exceptFrame && f.contentWindow) {
+          f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+        }
+      });
+    }
+
     function playInline(wrapId, embedUrl) {
-      if (activeWrap && activeWrap.id !== wrapId) activeWrap.innerHTML = activeHtml;
       const wrap = document.getElementById(wrapId);
-      if (wrap && embedUrl) {
-        activeWrap = wrap;
-        activeHtml = wrap.innerHTML;
-        wrap.innerHTML = `<iframe src="${embedUrl}?autoplay=1" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
-      }
+      if (!wrap || !embedUrl) return;
+      pauseAllPlayers(null);
+      wrap.onclick = null;
+      wrap.innerHTML = `<iframe src="${embedUrl}?autoplay=1&enablejsapi=1" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
     }
 
 
