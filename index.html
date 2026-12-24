@@ -25,13 +25,11 @@
     .video-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 10px; overflow: hidden; background: #000; }
     .video-box iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
 
-    /* Uniform 3-Stat Grid */
     .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; text-align: center; }
     .stat-box { background: #0f172a; padding: 10px 8px; border-radius: 8px; border: 1px solid #1e293b; }
     .stat-box strong { display: block; font-size: 1.05rem; color: #38bdf8; }
     .stat-box span { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; }
 
-    /* Expandable Full Stats Drawer */
     .drawer-btn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
     .drawer-btn:hover { border-color: #38bdf8; color: #fff; }
     .full-stats { display: none; margin-top: 12px; background: #0f172a; padding: 12px; border-radius: 8px; font-size: 0.84rem; }
@@ -40,7 +38,6 @@
     .fs-row span:first-child { color: #94a3b8; }
     .fs-row span:last-child { color: #f8fafc; font-weight: 600; }
 
-    /* Race & Category Grids */
     .sec-head { margin: 28px 0 12px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
     .sec-head h2 { margin: 0; font-size: 1.18rem; }
     .sec-head span { font-size: 0.8rem; color: #94a3b8; }
@@ -57,7 +54,7 @@
     .play-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(56, 189, 248, 0.95); color: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: bold; }
     .v-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .v-title { font-size: 0.92rem; font-weight: bold; color: #f8fafc; line-height: 1.35; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #0f172a; padding: 6px; border-radius: 6px; text-align: center; margin-bottom: 8px; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #0f172a; padding: 6px; border-radius: 6px; text-align: center; }
     .mini-stats strong { display: block; font-size: 0.78rem; color: #38bdf8; }
     .mini-stats span { font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; }
 
@@ -152,7 +149,7 @@
         <li><strong>Views / Upvotes:</strong> Total reach since upload.</li>
         <li><strong>Speed (<code>/hr</code>):</strong> Average views or upvotes gained per hour since posting—proving the clip is surging right now.</li>
         <li><strong>Breakout Boost (<code>x normal</code>):</strong> Compares total views against the creator's subscriber count (e.g., <code>18.5x normal</code> means the video reached 18.5 times more people than their subscriber base).</li>
-        <li><strong>📊 Full Stats Drawer:</strong> Click <em>Full Stats</em> on any video card to inspect exact Likes, Comments, Engagement Rate %, Upload Age, and the raw VIBV Index score used to break ties.</li>
+        <li><strong>📊 Full Stats Drawer:</strong> Click <em>Full Stats</em> on the main featured video to inspect exact Likes, Comments, Engagement Rate %, Upload Age, and the raw VIBV Index score used to break ties.</li>
       </ul>
     </details>
 
@@ -161,51 +158,42 @@
     </footer>
   </div>
 
-   <script>
+  <script>
     const bookingUrl = ["https://", "buymeacoffee.", "com/vibv/e/611710"].join("");
     const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
     const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
     let latestData = null;
 
-    document.getElementById('sponsor-container').innerHTML = `
-      <div class="sponsor">
+    const sBox = document.getElementById('sponsor-container');
+    if (sBox) {
+      sBox.innerHTML = `<div class="sponsor">
         <strong>🚀 Sponsor a Day on VIBV (CA$10/day)</strong><br />
         Put your Brand Name, 1-line pitch, and URL right on the homepage!<br />
         <a href="${bookingUrl}" target="_blank" class="btn">Book Next Open Spot (CA$10) →</a>
       </div>`;
+    }
 
     function updateCountdown() {
+      const cd = document.getElementById('countdown');
+      if (!cd) return;
       const now = new Date();
       const m = String(59 - now.getMinutes()).padStart(2, '0');
       const s = String(59 - now.getSeconds()).padStart(2, '0');
-      document.getElementById('countdown').textContent = `• Next live check in ${m}:${s}`;
+      cd.textContent = `• Next live check in ${m}:${s}`;
     }
     setInterval(updateCountdown, 1000);
     updateCountdown();
 
     function getVidId(v) {
+      if (!v) return "";
       if (v.id) return v.id;
       const u = v.original_url || "";
       if (u.includes("v=")) return u.split("v=")[1].split("&")[0];
       if (u.includes("youtu.be/")) return u.split("youtu.be/")[1].split("?")[0];
       return "";
     }
-    function getEmbed(v) { return v.embed_url || (getVidId(v) ? embBase + getVidId(v) : ""); }
-    function getThumb(v) { return v.thumbnail || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
-
-    function buildDrawer(v, uid) {
-      return `<button class="drawer-btn" onclick="toggleDrawer('${uid}')">📊 Full Stats</button>
-        <div class="full-stats" id="${uid}">
-          <div class="fs-row"><span>Exact Views/Votes</span><span>${v.raw_views || v.views || '-'}</span></div>
-          <div class="fs-row"><span>Likes / Upvotes</span><span>${v.likes || '-'}</span></div>
-          <div class="fs-row"><span>Comments</span><span>${v.comments || '-'}</span></div>
-          <div class="fs-row"><span>Engagement Rate</span><span>${v.engagement || '-'}</span></div>
-          <div class="fs-row"><span>Channel Subs</span><span>${v.subs || '-'}</span></div>
-          <div class="fs-row"><span>Upload Age</span><span>${v.age || '-'}</span></div>
-          <div class="fs-row"><span>Source</span><span>${v.source || '-'}</span></div>
-          <div class="fs-row"><span>VIBV Index Score</span><span>${v.score_fmt || '-'}</span></div>
-        </div>`;
-    }
+    function getEmbed(v) { return (v && v.embed_url) || (getVidId(v) ? embBase + getVidId(v) : ""); }
+    function getThumb(v) { return (v && v.thumbnail) || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
 
     function toggleDrawer(uid) {
       const el = document.getElementById(uid);
@@ -223,42 +211,40 @@
       const wid = `wrap-${uid}`, emb = getEmbed(v);
       return `<div class="v-card ${isHot ? 'hot' : ''}">
         <div class="thumb-wrap" id="${wid}" onclick="playInline('${wid}', '${emb}')">
-          <img loading="lazy" src="${getThumb(v)}" alt="${v.title}" />
+          <img loading="lazy" src="${getThumb(v)}" alt="${v.title || ''}" />
           <span class="pill-tag ${isHot ? 'orange' : ''}">${tag}</span>
           <div class="play-btn"><div class="play-circle">▶</div></div>
         </div>
         <div class="v-body">
           <div>
-            <div class="v-title">${v.title}</div>
+            <div class="v-title">${v.title || ''}</div>
             <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">${v.channel || ''} • ${v.age || ''} • ${v.source || ''}</div>
           </div>
-          <div>
-            <div class="mini-stats">
-              <div><strong>${v.views || '-'}</strong><span>Views</span></div>
-              <div><strong>${v.speed || '-'}</strong><span>Speed</span></div>
-              <div><strong>${v.boost || '-'}</strong><span>Boost</span></div>
-            </div>
-            ${buildDrawer(v, `dr-${uid}`)}
+          <div class="mini-stats">
+            <div><strong>${v.views || '-'}</strong><span>Views</span></div>
+            <div><strong>${v.speed || '-'}</strong><span>Speed</span></div>
+            <div><strong>${v.boost || '-'}</strong><span>Boost</span></div>
           </div>
         </div>
       </div>`;
     }
 
     function renderArchive(items) {
-      document.getElementById('archive-list').innerHTML = items.map((v, i) => {
-        const uid = `arch-${i}`, wid = `wrap-${uid}`, emb = getEmbed(v);
+      const list = document.getElementById('archive-list');
+      if (!list) return;
+      list.innerHTML = items.map((v, i) => {
+        const wid = `wrap-arch-${i}`, emb = getEmbed(v);
         return `<div class="arch-item">
           <div class="arch-top" onclick="playInline('${wid}', '${emb}')">
             <div id="${wid}" style="position:relative; width:120px; min-width:120px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000;">
-              <img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title}" />
+              <img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title || ''}" />
             </div>
             <div style="flex:1;">
-              <div style="font-size:0.76rem; color:#94a3b8;">${v.updated_date} • ${v.source || ''} • ${v.views || ''}</div>
-              <div style="color:#f8fafc; font-weight:bold; font-size:0.94rem; margin:3px 0;">${v.title}</div>
+              <div style="font-size:0.76rem; color:#94a3b8;">${v.updated_date || ''} • ${v.source || ''} • ${v.views || ''}</div>
+              <div style="color:#f8fafc; font-weight:bold; font-size:0.94rem; margin:3px 0;">${v.title || ''}</div>
               <div style="font-size:0.76rem; color:#38bdf8;">▶ Click thumbnail to play inline</div>
             </div>
           </div>
-          <div style="margin-top:8px;">${buildDrawer(v, `dr-${uid}`)}</div>
         </div>`;
       }).join('');
     }
@@ -274,9 +260,9 @@
 
     fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
       latestData = d;
-      document.getElementById('date').textContent = d.updated_date + (d.last_checked ? ` • Checked ${d.last_checked}` : '');
+      document.getElementById('date').textContent = (d.updated_date || '') + (d.last_checked ? ` • Checked ${d.last_checked}` : '');
       document.getElementById('main-player').src = getEmbed(d);
-      document.getElementById('main-title').textContent = d.title;
+      document.getElementById('main-title').textContent = d.title || 'No title';
       document.getElementById('main-chan').textContent = d.channel || '-';
       document.getElementById('main-age').textContent = d.age || '-';
       document.getElementById('main-src').textContent = d.source || '-';
@@ -284,24 +270,37 @@
       document.getElementById('main-views').textContent = d.views || '-';
       document.getElementById('main-speed').textContent = d.speed || '-';
       document.getElementById('main-boost').textContent = d.boost || '-';
-      document.getElementById('main-drawer-wrap').innerHTML = buildDrawer(d, 'dr-main');
+      document.getElementById('main-drawer-wrap').innerHTML = `
+        <button class="drawer-btn" onclick="toggleDrawer('dr-main')">📊 Full Stats</button>
+        <div class="full-stats" id="dr-main">
+          <div class="fs-row"><span>Exact Views/Votes</span><span>${d.raw_views || d.views || '-'}</span></div>
+          <div class="fs-row"><span>Likes / Upvotes</span><span>${d.likes || '-'}</span></div>
+          <div class="fs-row"><span>Comments</span><span>${d.comments || '-'}</span></div>
+          <div class="fs-row"><span>Engagement Rate</span><span>${d.engagement || '-'}</span></div>
+          <div class="fs-row"><span>Channel Subs</span><span>${d.subs || '-'}</span></div>
+          <div class="fs-row"><span>Upload Age</span><span>${d.age || '-'}</span></div>
+          <div class="fs-row"><span>Source</span><span>${d.source || '-'}</span></div>
+          <div class="fs-row"><span>VIBV Index Score</span><span>${d.score_fmt || '-'}</span></div>
+        </div>`;
 
       if (d.daily_top3 && d.daily_top3.length) {
         document.getElementById('daily-race-sec').style.display = 'block';
-        document.getElementById('daily-race-grid').innerHTML = d.daily_top3.map((v, i) => buildCard(v, `#${i + 1} Today`, false, `day-${i}`)).join('');
+        document.getElementById('daily-race-grid').innerHTML = d.daily_top3.map((v, i) => buildCard(v, '#' + (i + 1) + ' Today', false, 'day-' + i)).join('');
       }
       if (d.hot_60m_top3 && d.hot_60m_top3.length) {
         document.getElementById('hot60-sec').style.display = 'block';
-        document.getElementById('hot60-grid').innerHTML = d.hot_60m_top3.map((v, i) => buildCard(v, `🔥 #${i + 1} (60m)`, true, `h60-${i}`)).join('');
+        document.getElementById('hot60-grid').innerHTML = d.hot_60m_top3.map((v, i) => buildCard(v, '🔥 #' + (i + 1) + ' (60m)', true, 'h60-' + i)).join('');
       }
       if (d.categories && d.categories.length) {
         document.getElementById('cat-sec').style.display = 'block';
-        document.getElementById('cat-grid').innerHTML = d.categories.map((v, i) => buildCard(v, `${v.category_icon} ${v.category_name}`, false, `cat-${i}`)).join('');
+        document.getElementById('cat-grid').innerHTML = d.categories.map((v, i) => buildCard(v, (v.category_icon || '🏆') + ' ' + (v.category_name || ''), false, 'cat-' + i)).join('');
       }
       if (d.history && d.history.length) {
         document.getElementById('archive-box').style.display = 'block';
         filterArchive();
       }
+    }).catch(err => {
+      document.getElementById('main-title').textContent = 'Error loading data: ' + err.message;
     });
   </script>
 </body>
