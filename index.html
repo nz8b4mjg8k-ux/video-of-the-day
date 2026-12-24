@@ -157,12 +157,36 @@
       VIBV (Viral Index: Best Video) updates every hour automatically. Videos belong to their respective creators.
     </footer>
   </div>
-
   <script>
     const bookingUrl = ["https://", "buymeacoffee.", "com/vibv/e/611710"].join("");
     const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
     const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
     let latestData = null;
+
+    const ytScript = document.createElement('script');
+    ytScript.src = ['https://', 'www.youtube.', 'com/iframe_api'].join('');
+    document.head.appendChild(ytScript);
+
+    const ytPlayers = {};
+    function registerYTPlayer(iframeId) {
+      if (window.YT && window.YT.Player) {
+        ytPlayers[iframeId] = new YT.Player(iframeId, {
+          events: {
+            onStateChange: function(e) {
+              if (e.data === YT.PlayerState.PLAYING) {
+                Object.keys(ytPlayers).forEach(k => {
+                  if (k !== iframeId && ytPlayers[k] && ytPlayers[k].pauseVideo) {
+                    ytPlayers[k].pauseVideo();
+                  }
+                });
+              }
+            }
+          }
+        });
+      } else {
+        setTimeout(() => registerYTPlayer(iframeId), 300);
+      }
+    }
 
     const sBox = document.getElementById('sponsor-container');
     if (sBox) {
@@ -200,22 +224,14 @@
       if (el) el.classList.toggle('open');
     }
 
-        function pauseAllPlayers(exceptFrame) {
-      document.querySelectorAll('iframe').forEach(f => {
-        if (f !== exceptFrame && f.contentWindow) {
-          f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-        }
-      });
-    }
-
     function playInline(wrapId, embedUrl) {
       const wrap = document.getElementById(wrapId);
       if (!wrap || !embedUrl) return;
-      pauseAllPlayers(null);
       wrap.onclick = null;
-      wrap.innerHTML = `<iframe src="${embedUrl}?autoplay=1&enablejsapi=1" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
+      const frameId = 'yt-' + wrapId;
+      wrap.innerHTML = `<iframe id="${frameId}" src="${embedUrl}?autoplay=1&enablejsapi=1" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
+      registerYTPlayer(frameId);
     }
-
 
     function buildCard(v, tag, isHot, uid) {
       const wid = `wrap-${uid}`, emb = getEmbed(v);
@@ -272,6 +288,7 @@
       latestData = d;
       document.getElementById('date').textContent = (d.updated_date || '') + (d.last_checked ? ` • Checked ${d.last_checked}` : '');
       document.getElementById('main-player').src = getEmbed(d) + '?enablejsapi=1';
+      registerYTPlayer('main-player');
       document.getElementById('main-title').textContent = d.title || 'No title';
       document.getElementById('main-chan').textContent = d.channel || '-';
       document.getElementById('main-age').textContent = d.age || '-';
@@ -315,3 +332,5 @@
   </script>
 </body>
 </html>
+
+ 
