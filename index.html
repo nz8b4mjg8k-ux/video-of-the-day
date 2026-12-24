@@ -271,7 +271,7 @@
     fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
       latestData = d;
       document.getElementById('date').textContent = (d.updated_date || '') + (d.last_checked ? ` • Checked ${d.last_checked}` : '');
-      document.getElementById('main-player').src = getEmbed(d);
+      document.getElementById('main-player').src = getEmbed(d) + '?enablejsapi=1';
       document.getElementById('main-title').textContent = d.title || 'No title';
       document.getElementById('main-chan').textContent = d.channel || '-';
       document.getElementById('main-age').textContent = d.age || '-';
