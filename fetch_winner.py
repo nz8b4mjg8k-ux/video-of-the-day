@@ -35,10 +35,12 @@ def fmt_num(n):
         return f"{round(n / 1_000, 1)}K"
     return str(int(n))
 
-def parse_yt(items, smap, src, outlier=False, max_sub=None, hourly=False):
+def parse_yt(items, smap, src, outlier=False, max_sub=None, hourly=False, skip_live=False):
     out, now = [], datetime.datetime.now(datetime.timezone.utc)
     for it in items:
         st, sn = it.get("statistics", {}), it.get("snippet", {})
+        if skip_live and sn.get("liveBroadcastContent", "none") != "none":
+            continue
         sub = smap.get(sn.get("channelId", ""), 50000)
         if max_sub and sub > max_sub:
             continue
@@ -70,17 +72,17 @@ def yt_trend(cid=None, n=25, outlier=False, max_sub=None):
     url = f"{YT_VID}?part=snippet,statistics&chart=mostPopular&regionCode=US&maxResults={n}&key={KEY}" + (f"&videoCategoryId={cid}" if cid else "")
     items = get_json(url).get("items", [])
     smap = get_subs([i.get("snippet", {}).get("channelId", "") for i in items]) if outlier else {}
-    return parse_yt(items, smap, "YouTube Breakout" if outlier else "YouTube", outlier, max_sub, False)
+    return parse_yt(items, smap, "YouTube Breakout" if outlier else "YouTube", outlier, max_sub, False, False)
 
 def yt_hour():
     if not KEY:
         return []
     ago = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=60)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    ids = [i["id"]["videoId"] for i in get_json(f"{YT_SCH}?part=id&type=video&order=viewCount&publishedAfter={ago}&regionCode=US&maxResults=12&key={KEY}").get("items", []) if "videoId" in i.get("id", {})]
+    ids = [i["id"]["videoId"] for i in get_json(f"{YT_SCH}?part=id&type=video&order=viewCount&publishedAfter={ago}&relevanceLanguage=en&maxResults=20&key={KEY}").get("items", []) if "videoId" in i.get("id", {})]
     if not ids:
         return []
     items = get_json(f"{YT_VID}?part=snippet,statistics&id={','.join(ids)}&key={KEY}").get("items", [])
-    return parse_yt(items, get_subs([i.get("snippet", {}).get("channelId", "") for i in items]), "YouTube (60m)", True, None, True)
+    return parse_yt(items, get_subs([i.get("snippet", {}).get("channelId", "") for i in items]), "YouTube (60m)", True, 500000, True, True)
 
 def reddit_vids(tf="day"):
     out, now = [], datetime.datetime.now(datetime.timezone.utc).timestamp()
@@ -105,8 +107,17 @@ def reddit_vids(tf="day"):
                 })
     return out
 
+def dedup(items):
+    res, seen = [], set()
+    for x in items:
+        vid = x.get("id", "")
+        if vid and vid not in seen:
+            seen.add(vid)
+            res.append(x)
+    return res
+
 def main():
-    cands = sorted(reddit_vids("day") + yt_trend(None, 25, True, 500000) or yt_trend(None, 15, True), key=lambda x: x["score"], reverse=True)
+    cands = dedup(sorted(reddit_vids("day") + (yt_trend(None, 25, True, 500000) or yt_trend(None, 15, True)), key=lambda x: x["score"], reverse=True))
     if not cands:
         return
     now = datetime.datetime.now(TZ)
@@ -127,7 +138,7 @@ def main():
             pass
     w = dict(cands[0])
     w.update({"updated_date": today, "last_checked": tstr, "daily_top3": cands[:3], "history": hist})
-    h60 = sorted(yt_hour() + reddit_vids("hour"), key=lambda x: x["score"], reverse=True)
+    h60 = dedup(sorted(yt_hour() + reddit_vids("hour"), key=lambda x: x["score"], reverse=True))
     w["hot_60m_top3"] = h60[:3]
     cats = []
     for cid, cname, cicon in CATS:
