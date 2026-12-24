@@ -200,12 +200,17 @@
       if (el) el.classList.toggle('open');
     }
 
+        let activeWrap = null, activeHtml = "";
     function playInline(wrapId, embedUrl) {
+      if (activeWrap && activeWrap.id !== wrapId) activeWrap.innerHTML = activeHtml;
       const wrap = document.getElementById(wrapId);
       if (wrap && embedUrl) {
+        activeWrap = wrap;
+        activeHtml = wrap.innerHTML;
         wrap.innerHTML = `<iframe src="${embedUrl}?autoplay=1" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
       }
     }
+
 
     function buildCard(v, tag, isHot, uid) {
       const wid = `wrap-${uid}`, emb = getEmbed(v);
