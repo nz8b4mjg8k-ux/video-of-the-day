@@ -59,7 +59,7 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
         title = sn.get("title", "Untitled")
         if re.search(r"\b(live|24/7)\b", title, re.I) or "🔴" in title:
             continue
-                    lang = (sn.get("defaultAudioLanguage") or sn.get("defaultLanguage") or "").lower()
+        lang = (sn.get("defaultAudioLanguage") or sn.get("defaultLanguage") or "").lower()
         if lang and not lang.startswith("en"):
             continue
         if re.search(r"[^\x00-\x7F\u2010-\u205F\u2600-\u27BF\U0001F000-\U0001FFFF]", title):
