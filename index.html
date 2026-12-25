@@ -153,21 +153,42 @@
     </div>
 
     <!-- Collapsible 15-Signal Mathematical Whitepaper -->
+    <!-- Collapsible 15-Signal Mathematical Whitepaper -->
     <details class="guide">
       <summary>ℹ️ How VIBV Picks Winners — 15-Signal Proprietary Algorithm & Math</summary>
       <p>Standard trending charts are dominated by corporate studios with tens of millions of subscribers. VIBV evaluates every candidate across <strong>15 real-time behavioral, velocity, and cross-platform signals</strong> so genuine cultural breakouts rise to #1 regardless of channel size.</p>
       <div class="eq-box">
+        <strong>Master Equation:</strong><br />
         VIBV Score = Weighted_Velocity × M_accel × M_surprise × M_reaction × M_social × M_quality
       </div>
       <ul>
-        <li><strong>1. Weighted Velocity & Freshness Decay:</strong> <code>(Views + 20×Likes + 60×Comments) ÷ Hours^1.25</code> — weights active discussion (60×) and approval (20×) over passive views while decaying older clips.</li>
-        <li><strong>2. Hourly Acceleration Delta (<code>M_accel</code>):</strong> Compares current hourly view speed against the prior hour's snapshot (<code>0.75×</code> to <code>1.60×</code>), rewarding clips that are actively speeding up.</li>
-        <li><strong>3–4. Sublinear Audience Surprise & Catalog Share (<code>M_surprise</code>):</strong> <code>(Views ÷ Subs^0.72)^0.28 × (1 + min(Views ÷ Channel_Total_Views, 0.50))</code> — detects when a video massively outperforms a creator's expected reach without letting 1-sub flukes game the math.</li>
-        <li><strong>5–8. Reaction Conviction, Polarization & Watch Commitment (<code>M_reaction</code>):</strong> Combines approval rate (<code>Likes ÷ Views</code>), comment polarization (<code>Comments ÷ Likes</code>), and logarithmic duration commitment (<code>log10(Seconds) ÷ 2</code>) so multi-minute stories outweigh 6-second loop-bait.</li>
-        <li><strong>9–11. Cross-Platform Synergy & Multi-Subreddit Spread (<code>M_social</code>):</strong> Applies a <code>1.50×</code> resonance bonus when a clip trends simultaneously on YouTube and viral Reddit communities (<code>r/Unexpected</code>, <code>r/PublicFreakout</code>, <code>r/nextfuckinglevel</code>, <code>r/ContagiousLaughter</code>, <code>r/Damnthatsinteresting</code>, <code>r/videos</code>), scaled by Reddit upvote approval ratio and cross-subreddit spread.</li>
-        <li><strong>12–15. Quality & Authenticity Gates (<code>M_quality</code>):</strong> Awards a <code>1.08×</code> HD clarity bonus, filters out 24/7 livestreams and unembeddable clips, enforces a 5,000-view anti-fluke floor, and promotes Last 60 Minutes rockets directly into the Daily Top 3 pool.</li>
+        <li>
+          <strong>1. Weighted Velocity & Freshness Decay:</strong> Weights active discussion (60×) and approval (20×) over passive views while decaying older clips.
+          <div class="eq-box">Weighted_Velocity = (Views + 20×Likes + 60×Comments) ÷ max(Hours, 1.0)^1.25</div>
+        </li>
+        <li>
+          <strong>2. Hourly Acceleration Delta (<code>M_accel</code>):</strong> Compares current hourly speed against the prior hour's snapshot, rewarding clips that are actively speeding up.
+          <div class="eq-box">M_accel = clamp(Current_Speed_Hr ÷ Previous_Hour_Speed_Hr, 0.75, 1.60)</div>
+        </li>
+        <li>
+          <strong>3–4. Sublinear Audience Surprise & Catalog Share (<code>M_surprise</code>):</strong> Detects when a video massively outperforms a creator's expected reach and lifetime channel average without letting 1-sub flukes game the math.
+          <div class="eq-box">M_surprise = (Views ÷ max(Subs^0.72, 10))^0.28 × (1 + min(Views ÷ Channel_Total_Views, 0.50))</div>
+        </li>
+        <li>
+          <strong>5–8. Reaction Conviction, Polarization & Watch Commitment (<code>M_reaction</code>):</strong> Combines approval rate, comment-to-like polarization, and logarithmic video duration so multi-minute stories outweigh 6-second loop-bait.
+          <div class="eq-box">M_reaction = (1 + (Likes + 4×Comments) ÷ Views)^2 × (1 + min(Comments ÷ Likes, 0.50)) × clamp(log10(Duration_Sec) ÷ 2.0, 0.55, 1.35)</div>
+        </li>
+        <li>
+          <strong>9–11. Cross-Platform Synergy & Multi-Subreddit Spread (<code>M_social</code>):</strong> Applies a <code>1.50×</code> resonance bonus when a clip trends simultaneously on YouTube and viral Reddit communities, scaled by upvote ratio and subreddit spread.
+          <div class="eq-box">M_social = M_cross(1.50 or 1.00) × (1 + 0.12 × (Subreddits - 1)) × (0.85 + 0.30 × Reddit_Upvote_Ratio)</div>
+        </li>
+        <li>
+          <strong>12–15. Quality & Authenticity Gates (<code>M_quality</code>):</strong> Awards a <code>1.08×</code> HD clarity bonus, disqualifies 24/7 livestreams and unembeddable clips (<code>× 0</code>), enforces a 5,000-view floor, and promotes Last 60 Minutes rockets directly into the Daily Top 3 pool.
+          <div class="eq-box">M_quality = HD_Bonus(1.08 or 1.00) × Embeddable(1 or 0) × Non_Live(1 or 0) × Min_Views_5K(1 or 0)</div>
+        </li>
       </ul>
     </details>
+
 
     <footer>
       VIBV (Viral Index: Best Video) updates every hour automatically. Videos belong to their respective creators.
