@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIBV — Full Viral Vault & Archive</title>
+  <script>
+    const l = document.createElement('link');
+    l.rel = 'icon';
+    l.href = 'data:image/svg+xml,<svg xmlns="' + ['http://', 'www.w3.', 'org/2000/svg'].join('') + '" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔥</text></svg>';
+    document.head.appendChild(l);
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 22px; }
+    h1 { margin: 8px 0 4px; font-size: 1.85rem; }
+    .back-btn { display: inline-block; color: #38bdf8; text-decoration: none; font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; }
+    .card { background: #1e293b; padding: 18px; border-radius: 12px; border: 1px solid #334155; }
+    .search-input { width: 100%; background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 11px 14px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 12px; }
+    .search-input:focus { outline: none; border-color: #38bdf8; }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pill { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+    .pill.active, .pill:hover { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .arch-item { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #1e293b; margin-bottom: 10px; }
+    .arch-top { display: flex; gap: 12px; align-items: center; cursor: pointer; flex-wrap: wrap; }
+    .arch-thumb { width: 130px; min-width: 130px; aspect-ratio: 16/9; border-radius: 6px; object-fit: cover; background: #000; }
+    .inspect-btn { background: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 5px 10px; border-radius: 6px; font-size: 0.76rem; cursor: pointer; font-weight: 600; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-card { background: #1e293b; border: 1px solid #38bdf8; border-radius: 12px; max-width: 520px; width: 100%; padding: 20px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 12px; }
+    .modal-close { background: #0f172a; color: #94a3b8; border: 1px solid #334155; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-weight: bold; }
+    .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 0.84rem; }
+    .m-row { display: flex; justify-content: space-between; background: #0f172a; padding: 7px 10px; border-radius: 6px; }
+    .m-row span:first-child { color: #94a3b8; }
+    .m-row span:last-child { color: #f8fafc; font-weight: 600; }
+    footer { text-align: center; margin-top: 26px; font-size: 0.82rem; color: #64748b; }
+    @media (max-width: 720px) { .modal-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="index.html" class="back-btn">← Back to Today's Live Rankings</a>
+      <h1>📜 VIBV — Full Viral Vault</h1>
+      <div id="vault-count" style="color:#94a3b8; font-size:0.9rem;">Loading archived winners...</div>
+    </header>
+    <div class="card">
+      <input type="text" id="q" class="search-input" placeholder="Search all past winners by title, creator, source, or date..." oninput="applyFilters()" />
+      <div class="pills" id="cat-pills"></div>
+      <div id="vault-list"></div>
+    </div>
+    <footer>VIBV (Viral Index: Best Video) — Historical Breakout Archive</footer>
+  </div>
+
+  <div class="modal-bg" id="stats-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="m-title" style="margin:0 0 4px; font-size:1.05rem;">Video Title</h3>
+          <div id="m-sub" style="font-size:0.8rem; color:#94a3b8;">Channel • Source</div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-grid" id="m-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
+    const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
+    const ytScript = document.createElement('script');
+    ytScript.src = ['https://', 'www.youtube.', 'com/iframe_api'].join('');
+    document.head.appendChild(ytScript);
+
+    let allHistory = [], activeTag = 'ALL', activeWrap = null;
+    const videoStore = {}, ytPlayers = {};
+
+    function registerYTPlayer(id) {
+      if (window.YT && window.YT.Player) {
+        ytPlayers[id] = new YT.Player(id, { events: { onStateChange: e => {
+          if (e.data === YT.PlayerState.PLAYING) Object.keys(ytPlayers).forEach(k => { if (k !== id && ytPlayers[k]?.pauseVideo) ytPlayers[k].pauseVideo(); });
+        }}});
+      } else setTimeout(() => registerYTPlayer(id), 300);
+    }
+
+    function getVidId(v) { return v.id || (v.original_url?.includes("v=") ? v.original_url.split("v=")[1].split("&")[0] : ""); }
+    function getEmbed(v) { return v.embed_url || (getVidId(v) ? embBase + getVidId(v) : ""); }
+    function getThumb(v) { return v.thumbnail || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
+
+    function playVault(wid, emb) {
+      if (activeWrap && activeWrap.id !== wid) { activeWrap.style.width = '130px'; activeWrap.style.minWidth = '130px'; activeWrap.style.marginBottom = '0'; }
+      const wrap = document.getElementById(wid);
+      if (!wrap || !emb) return;
+      wrap.style.width = '100%'; wrap.style.minWidth = '100%'; wrap.style.marginBottom = '10px';
+      activeWrap = wrap;
+      if (!wrap.querySelector('iframe')) {
+        const fid = 'yt-' + wid;
+        wrap.innerHTML = `<iframe id="${fid}" src="${emb}?autoplay=1&enablejsapi=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
+        registerYTPlayer(fid);
+      } else ytPlayers['yt-' + wid]?.playVideo?.();
+    }
+
+    function openModal(uid) {
+      const v = videoStore[uid];
+      if (!v) return;
+      document.getElementById('m-title').textContent = v.title || '';
+      document.getElementById('m-sub').textContent = `${v.channel || '-'} • ${v.source || '-'}`;
+      const rows = [['VIBV Score', v.score_fmt || '-'], ['Acceleration', v.accel || '1.0x'], ['Views', v.raw_views || v.views || '-'], ['Speed', v.speed || '-'], ['Boost', v.boost || '-'], ['Subs', v.subs || '-'], ['Likes', v.likes || '-'], ['Comments', v.comments || '-'], ['Engagement', v.engagement || '-'], ['Duration', `${v.duration || '-'} (${v.hd || 'HD'})`]];
+      document.getElementById('m-grid').innerHTML = rows.map(r => `<div class="m-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+      document.getElementById('stats-modal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('stats-modal').classList.remove('open'); }
+
+    function setTag(t) { activeTag = t; applyFilters(); }
+
+    function applyFilters() {
+      const q = document.getElementById('q').value.toLowerCase().trim();
+      document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.tag === activeTag));
+      const filtered = allHistory.filter(i => {
+        const tag = i.badge_label || '🏆 Daily #1';
+        if (activeTag !== 'ALL' && tag !== activeTag) return false;
+        return !q || (i.title || '').toLowerCase().includes(q) || (i.channel || '').toLowerCase().includes(q) || (i.source || '').toLowerCase().includes(q) || (i.updated_date || '').toLowerCase().includes(q);
+      });
+      document.getElementById('vault-list').innerHTML = filtered.map((v, i) => {
+        const uid = `v-${i}`, wid = `w-${uid}`, tag = v.badge_label || '🏆 Daily #1';
+        videoStore[uid] = v;
+        return `<div class="arch-item"><div class="arch-top" onclick="playVault('${wid}', '${getEmbed(v)}')">
+          <div id="${wid}" style="position:relative; width:130px; min-width:130px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000; transition:width 0.2s;">
+            <img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title || ''}" />
+          </div>
+          <div style="flex:1; min-width:200px;">
+            <div style="font-size:0.76rem; color:#94a3b8;"><span style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:1px 6px; border-radius:4px; font-weight:bold; margin-right:6px;">${tag}</span>${v.updated_date || ''} • ${v.source || ''} • ${v.views || ''}</div>
+            <div style="color:#f8fafc; font-weight:bold; font-size:0.94rem; margin:4px 0;">${v.title || ''}</div>
+            <div style="font-size:0.76rem; color:#38bdf8;">▶ Click to play widescreen</div>
+          </div>
+          <button class="inspect-btn" onclick="event.stopPropagation(); openModal('${uid}')">📊 Stats</button>
+        </div></div>`;
+      }).join('');
+    }
+
+    fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
+      allHistory = d.history || [];
+      document.getElementById('vault-count').textContent = `${allHistory.length} total historical winners preserved`;
+      const tags = ['ALL', ...new Set(allHistory.map(i => i.badge_label || '🏆 Daily #1'))];
+      document.getElementById('cat-pills').innerHTML = tags.map(t => `<button class="pill ${t === 'ALL' ? 'active' : ''}" data-tag="${t}" onclick="setTag('${t}')">${t === 'ALL' ? 'All Winners' : t}</button>`).join('');
+      applyFilters();
+    });
+  </script>
+</body>
+</html>
