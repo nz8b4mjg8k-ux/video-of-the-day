@@ -255,19 +255,28 @@
       </div>`;
     }
 
-       function playArchiveInline(itemId, wrapId, embedUrl) {
-      const item = document.getElementById(itemId);
+       let activeArchWrap = null;
+    function playArchiveInline(itemId, wrapId, embedUrl) {
+      if (activeArchWrap && activeArchWrap.id !== wrapId) {
+        activeArchWrap.style.width = '130px';
+        activeArchWrap.style.minWidth = '130px';
+        activeArchWrap.style.marginBottom = '0';
+      }
       const wrap = document.getElementById(wrapId);
-      if (!item || !wrap || !embedUrl) return;
-      item.classList.add('playing');
+      if (!wrap || !embedUrl) return;
       wrap.style.width = '100%';
       wrap.style.minWidth = '100%';
       wrap.style.marginBottom = '10px';
-      wrap.onclick = null;
-      const frameId = 'yt-' + wrapId;
-      wrap.innerHTML = `<iframe id="${frameId}" src="${embedUrl}?autoplay=1&enablejsapi=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
-      registerYTPlayer(frameId);
+      activeArchWrap = wrap;
+      if (!wrap.querySelector('iframe')) {
+        const frameId = 'yt-' + wrapId;
+        wrap.innerHTML = `<iframe id="${frameId}" src="${embedUrl}?autoplay=1&enablejsapi=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
+        registerYTPlayer(frameId);
+      } else if (ytPlayers['yt-' + wrapId] && ytPlayers['yt-' + wrapId].playVideo) {
+        ytPlayers['yt-' + wrapId].playVideo();
+      }
     }
+
 
     function renderArchive(items) {
       const list = document.getElementById('archive-list');
