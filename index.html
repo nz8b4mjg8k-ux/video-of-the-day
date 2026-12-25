@@ -377,15 +377,25 @@
       }).join('');
     }
 
-    function filterArchive() {
+     function filterArchive() {
       if (!latestData || !latestData.history) return;
       const q = document.getElementById('archive-search').value.toLowerCase().trim();
-      renderArchive(q ? latestData.history.filter(i =>
+      const matches = q ? latestData.history.filter(i =>
         (i.title || "").toLowerCase().includes(q) || (i.channel || "").toLowerCase().includes(q) ||
         (i.source || "").toLowerCase().includes(q) || (i.updated_date || "").toLowerCase().includes(q) ||
         (i.badge_label || "").toLowerCase().includes(q)
-      ) : latestData.history);
+      ) : latestData.history;
+      renderArchive(matches.slice(0, 7));
+      let moreBtn = document.getElementById('archive-more-btn');
+      if (!moreBtn) {
+        moreBtn = document.createElement('div');
+        moreBtn.id = 'archive-more-btn';
+        moreBtn.style.cssText = 'text-align:center; margin-top:12px;';
+        document.getElementById('archive-box').appendChild(moreBtn);
+      }
+      moreBtn.innerHTML = `<a href="archive.html" class="btn" style="font-size:0.86rem;">📜 Browse Full Viral Vault (${latestData.history.length} Total Saved) →</a>`;
     }
+
 
     fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
       latestData = d;
