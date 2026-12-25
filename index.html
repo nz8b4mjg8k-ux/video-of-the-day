@@ -255,20 +255,38 @@
       </div>`;
     }
 
+       function playArchiveInline(itemId, wrapId, embedUrl) {
+      const item = document.getElementById(itemId);
+      const wrap = document.getElementById(wrapId);
+      if (!item || !wrap || !embedUrl) return;
+      item.classList.add('playing');
+      wrap.style.width = '100%';
+      wrap.style.minWidth = '100%';
+      wrap.style.marginBottom = '10px';
+      wrap.onclick = null;
+      const frameId = 'yt-' + wrapId;
+      wrap.innerHTML = `<iframe id="${frameId}" src="${embedUrl}?autoplay=1&enablejsapi=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
+      registerYTPlayer(frameId);
+    }
+
     function renderArchive(items) {
       const list = document.getElementById('archive-list');
       if (!list) return;
       list.innerHTML = items.map((v, i) => {
-        const wid = `wrap-arch-${i}`, emb = getEmbed(v);
-        return `<div class="arch-item">
-          <div class="arch-top" onclick="playInline('${wid}', '${emb}')">
-            <div id="${wid}" style="position:relative; width:120px; min-width:120px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000;">
+        const itemId = `arch-box-${i}`, wid = `wrap-arch-${i}`, emb = getEmbed(v);
+        const tag = v.badge_label || '🏆 Daily #1';
+        return `<div class="arch-item" id="${itemId}">
+          <div class="arch-top" style="flex-wrap:wrap;" onclick="playArchiveInline('${itemId}', '${wid}', '${emb}')">
+            <div id="${wid}" style="position:relative; width:130px; min-width:130px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000; transition:width 0.2s;">
               <img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title || ''}" />
             </div>
-            <div style="flex:1;">
-              <div style="font-size:0.76rem; color:#94a3b8;">${v.updated_date || ''} • ${v.source || ''} • ${v.views || ''}</div>
-              <div style="color:#f8fafc; font-weight:bold; font-size:0.94rem; margin:3px 0;">${v.title || ''}</div>
-              <div style="font-size:0.76rem; color:#38bdf8;">▶ Click thumbnail to play inline</div>
+            <div style="flex:1; min-width:200px;">
+              <div style="font-size:0.76rem; color:#94a3b8;">
+                <span style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:1px 6px; border-radius:4px; font-weight:bold; margin-right:6px;">${tag}</span>
+                ${v.updated_date || ''} • ${v.source || ''} • ${v.views || ''}
+              </div>
+              <div style="color:#f8fafc; font-weight:bold; font-size:0.94rem; margin:4px 0;">${v.title || ''}</div>
+              <div style="font-size:0.76rem; color:#38bdf8;">▶ Click to expand & play widescreen</div>
             </div>
           </div>
         </div>`;
@@ -280,7 +298,8 @@
       const q = document.getElementById('archive-search').value.toLowerCase().trim();
       renderArchive(q ? latestData.history.filter(i =>
         (i.title || "").toLowerCase().includes(q) || (i.channel || "").toLowerCase().includes(q) ||
-        (i.source || "").toLowerCase().includes(q) || (i.updated_date || "").toLowerCase().includes(q)
+        (i.source || "").toLowerCase().includes(q) || (i.updated_date || "").toLowerCase().includes(q) ||
+        (i.badge_label || "").toLowerCase().includes(q)
       ) : latestData.history);
     }
 
