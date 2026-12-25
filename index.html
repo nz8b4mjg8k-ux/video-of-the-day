@@ -30,13 +30,9 @@
     .stat-box strong { display: block; font-size: 1.05rem; color: #38bdf8; }
     .stat-box span { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; }
 
-    .drawer-btn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
-    .drawer-btn:hover { border-color: #38bdf8; color: #fff; }
-    .full-stats { display: none; margin-top: 12px; background: #0f172a; padding: 12px; border-radius: 8px; font-size: 0.84rem; }
-    .full-stats.open { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .fs-row { display: flex; justify-content: space-between; padding: 4px 6px; border-bottom: 1px solid #1e293b; }
-    .fs-row span:first-child { color: #94a3b8; }
-    .fs-row span:last-child { color: #f8fafc; font-weight: 600; }
+    .inspect-btn { background: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 5px 10px; border-radius: 6px; font-size: 0.76rem; cursor: pointer; font-weight: 600; transition: all 0.15s; }
+    .inspect-btn:hover { border-color: #38bdf8; background: #172554; color: #fff; }
+    .tier-pill { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: bold; }
 
     .sec-head { margin: 28px 0 12px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
     .sec-head h2 { margin: 0; font-size: 1.18rem; }
@@ -53,7 +49,7 @@
     .thumb-wrap:hover .play-btn { opacity: 1; }
     .play-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(56, 189, 248, 0.95); color: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: bold; }
     .v-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .v-title { font-size: 0.92rem; font-weight: bold; color: #f8fafc; line-height: 1.35; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .v-title { font-size: 0.92rem; font-weight: bold; color: #f8fafc; line-height: 1.35; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #0f172a; padding: 6px; border-radius: 6px; text-align: center; }
     .mini-stats strong { display: block; font-size: 0.78rem; color: #38bdf8; }
     .mini-stats span { font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; }
@@ -65,15 +61,28 @@
     .search-input { width: 100%; background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 10px 14px; border-radius: 8px; font-size: 0.92rem; margin-bottom: 12px; }
     .search-input:focus { outline: none; border-color: #38bdf8; }
     .arch-item { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #1e293b; margin-bottom: 10px; }
-    .arch-top { display: flex; gap: 12px; align-items: center; cursor: pointer; }
-    .arch-thumb { width: 110px; min-width: 110px; aspect-ratio: 16/9; border-radius: 6px; object-fit: cover; background: #000; }
+    .arch-top { display: flex; gap: 12px; align-items: center; cursor: pointer; flex-wrap: wrap; }
+    .arch-thumb { width: 130px; min-width: 130px; aspect-ratio: 16/9; border-radius: 6px; object-fit: cover; background: #000; }
 
+    /* Whitepaper Guide */
     details.guide { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px 18px; margin-top: 22px; }
-    details.guide summary { cursor: pointer; font-weight: bold; color: #38bdf8; font-size: 0.95rem; }
-    details.guide p, details.guide li { color: #cbd5e1; font-size: 0.88rem; line-height: 1.55; }
-    footer { text-align: center; margin-top: 26px; font-size: 0.82rem; color: #64748b; }
+    details.guide summary { cursor: pointer; font-weight: bold; color: #38bdf8; font-size: 0.96rem; }
+    details.guide p, details.guide li { color: #cbd5e1; font-size: 0.87rem; line-height: 1.55; }
+    .eq-box { background: #0f172a; border: 1px solid #334155; border-left: 3px solid #38bdf8; padding: 10px 12px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.82rem; color: #e2e8f0; margin: 10px 0; overflow-x: auto; }
 
-    @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } .full-stats.open { grid-template-columns: 1fr; } }
+    /* Stats Modal Pop-up */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-card { background: #1e293b; border: 1px solid #38bdf8; border-radius: 12px; max-width: 520px; width: 100%; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 12px; }
+    .modal-close { background: #0f172a; color: #94a3b8; border: 1px solid #334155; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-weight: bold; }
+    .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 0.84rem; }
+    .m-row { display: flex; justify-content: space-between; background: #0f172a; padding: 7px 10px; border-radius: 6px; }
+    .m-row span:first-child { color: #94a3b8; }
+    .m-row span:last-child { color: #f8fafc; font-weight: 600; }
+
+    footer { text-align: center; margin-top: 26px; font-size: 0.82rem; color: #64748b; }
+    @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } .modal-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -92,23 +101,25 @@
       <div class="video-box">
         <iframe id="main-player" src="" allowfullscreen></iframe>
       </div>
-      <h2 id="main-title" style="margin:14px 0 6px; font-size:1.3rem;">Loading...</h2>
-      <div style="font-size:0.86rem; color:#94a3b8; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <h2 id="main-title" style="margin:0; font-size:1.28rem; flex:1;">Loading...</h2>
+        <div id="main-actions" style="display:flex; gap:8px; align-items:center;"></div>
+      </div>
+      <div style="font-size:0.86rem; color:#94a3b8; margin:8px 0 12px;">
         By <strong id="main-chan" style="color:#f8fafc;">-</strong> • Uploaded <span id="main-age">-</span> • Via <span id="main-src">-</span> • <a id="main-orig" href="#" target="_blank" style="color:#38bdf8;">Original link →</a>
       </div>
-      <div class="stats-3">
+      <div class="stats-3" style="margin-bottom:0;">
         <div class="stat-box"><strong id="main-views">-</strong><span>Views / Upvotes</span></div>
         <div class="stat-box"><strong id="main-speed">-</strong><span>Speed</span></div>
         <div class="stat-box"><strong id="main-boost">-</strong><span>Breakout Boost</span></div>
       </div>
-      <div id="main-drawer-wrap"></div>
     </div>
 
     <!-- Today's Top 3 Daily Race -->
     <div id="daily-race-sec" style="display:none;">
       <div class="sec-head">
         <h2>🏁 Today's Top 3 Breakout Race</h2>
-        <span>Click any thumbnail to play right in place</span>
+        <span>Click any thumbnail to play inline • Click 📊 for 15-signal stats</span>
       </div>
       <div class="grid-3" id="daily-race-grid"></div>
     </div>
@@ -117,7 +128,7 @@
     <div id="hot60-sec" style="display:none;">
       <div class="sec-head">
         <h2>🔥 Last 60 Minutes — Top 3 Breaking Race</h2>
-        <span>Fastest new uploads of the past hour</span>
+        <span>Fastest new non-live uploads of the past hour</span>
       </div>
       <div class="grid-3" id="hot60-grid"></div>
     </div>
@@ -136,20 +147,25 @@
 
     <!-- Searchable Archive -->
     <div class="card" id="archive-box" style="display:none;">
-      <h3 style="margin-top:0; font-size:1.1rem; color:#94a3b8;">📜 Previous Daily Winners & Search</h3>
-      <input type="text" id="archive-search" class="search-input" placeholder="Search past winners by title, creator, source, or date..." oninput="filterArchive()" />
+      <h3 style="margin-top:0; font-size:1.1rem; color:#94a3b8;">📜 Previous Daily & Category Winners Archive</h3>
+      <input type="text" id="archive-search" class="search-input" placeholder="Search past winners by title, category, creator, source, or date..." oninput="filterArchive()" />
       <div id="archive-list"></div>
     </div>
 
-    <!-- Collapsible Plain-English Guide -->
+    <!-- Collapsible 15-Signal Mathematical Whitepaper -->
     <details class="guide">
-      <summary>ℹ️ How VIBV Picks Winners & What the Numbers Mean</summary>
-      <p><strong>Why VIBV isn't a movie-trailer list:</strong> Instead of crowning mega-studios with 50 million subscribers, VIBV hunts across grassroots viral communities (<code>r/Unexpected</code>, <code>r/PublicFreakout</code>, <code>r/nextfuckinglevel</code>, <code>r/ContagiousLaughter</code>, <code>r/Damnthatsinteresting</code>, <code>r/videos</code>) and smaller YouTube channels (under 500K subscribers) to spotlight genuine breakouts.</p>
+      <summary>ℹ️ How VIBV Picks Winners — 15-Signal Proprietary Algorithm & Math</summary>
+      <p>Standard trending charts are dominated by corporate studios with tens of millions of subscribers. VIBV evaluates every candidate across <strong>15 real-time behavioral, velocity, and cross-platform signals</strong> so genuine cultural breakouts rise to #1 regardless of channel size.</p>
+      <div class="eq-box">
+        VIBV Score = Weighted_Velocity × M_accel × M_surprise × M_reaction × M_social × M_quality
+      </div>
       <ul>
-        <li><strong>Views / Upvotes:</strong> Total reach since upload.</li>
-        <li><strong>Speed (<code>/hr</code>):</strong> Average views or upvotes gained per hour since posting—proving the clip is surging right now.</li>
-        <li><strong>Breakout Boost (<code>x normal</code>):</strong> Compares total views against the creator's subscriber count (e.g., <code>18.5x normal</code> means the video reached 18.5 times more people than their subscriber base).</li>
-        <li><strong>📊 Full Stats Drawer:</strong> Click <em>Full Stats</em> on the main featured video to inspect exact Likes, Comments, Engagement Rate %, Upload Age, and the raw VIBV Index score used to break ties.</li>
+        <li><strong>1. Weighted Velocity & Freshness Decay:</strong> <code>(Views + 20×Likes + 60×Comments) ÷ Hours^1.25</code> — weights active discussion (60×) and approval (20×) over passive views while decaying older clips.</li>
+        <li><strong>2. Hourly Acceleration Delta (<code>M_accel</code>):</strong> Compares current hourly view speed against the prior hour's snapshot (<code>0.75×</code> to <code>1.60×</code>), rewarding clips that are actively speeding up.</li>
+        <li><strong>3–4. Sublinear Audience Surprise & Catalog Share (<code>M_surprise</code>):</strong> <code>(Views ÷ Subs^0.72)^0.28 × (1 + min(Views ÷ Channel_Total_Views, 0.50))</code> — detects when a video massively outperforms a creator's expected reach without letting 1-sub flukes game the math.</li>
+        <li><strong>5–8. Reaction Conviction, Polarization & Watch Commitment (<code>M_reaction</code>):</strong> Combines approval rate (<code>Likes ÷ Views</code>), comment polarization (<code>Comments ÷ Likes</code>), and logarithmic duration commitment (<code>log10(Seconds) ÷ 2</code>) so multi-minute stories outweigh 6-second loop-bait.</li>
+        <li><strong>9–11. Cross-Platform Synergy & Multi-Subreddit Spread (<code>M_social</code>):</strong> Applies a <code>1.50×</code> resonance bonus when a clip trends simultaneously on YouTube and viral Reddit communities (<code>r/Unexpected</code>, <code>r/PublicFreakout</code>, <code>r/nextfuckinglevel</code>, <code>r/ContagiousLaughter</code>, <code>r/Damnthatsinteresting</code>, <code>r/videos</code>), scaled by Reddit upvote approval ratio and cross-subreddit spread.</li>
+        <li><strong>12–15. Quality & Authenticity Gates (<code>M_quality</code>):</strong> Awards a <code>1.08×</code> HD clarity bonus, filters out 24/7 livestreams and unembeddable clips, enforces a 5,000-view anti-fluke floor, and promotes Last 60 Minutes rockets directly into the Daily Top 3 pool.</li>
       </ul>
     </details>
 
@@ -157,11 +173,28 @@
       VIBV (Viral Index: Best Video) updates every hour automatically. Videos belong to their respective creators.
     </footer>
   </div>
+
+  <!-- Shared 15-Signal Stats Inspector Pop-up Modal -->
+  <div class="modal-bg" id="stats-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="tier-pill" id="m-tier">⚡ Breakout Surge</span>
+          <h3 id="m-title" style="margin:8px 0 2px; font-size:1.05rem; color:#f8fafc;">Video Title</h3>
+          <div id="m-sub" style="font-size:0.8rem; color:#94a3b8;">Channel • Source</div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-grid" id="m-grid"></div>
+    </div>
+  </div>
+
   <script>
     const bookingUrl = ["https://", "buymeacoffee.", "com/vibv/e/611710"].join("");
     const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
     const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
     let latestData = null;
+    const videoStore = {};
 
     const ytScript = document.createElement('script');
     ytScript.src = ['https://', 'www.youtube.', 'com/iframe_api'].join('');
@@ -175,9 +208,7 @@
             onStateChange: function(e) {
               if (e.data === YT.PlayerState.PLAYING) {
                 Object.keys(ytPlayers).forEach(k => {
-                  if (k !== iframeId && ytPlayers[k] && ytPlayers[k].pauseVideo) {
-                    ytPlayers[k].pauseVideo();
-                  }
+                  if (k !== iframeId && ytPlayers[k] && ytPlayers[k].pauseVideo) ytPlayers[k].pauseVideo();
                 });
               }
             }
@@ -201,9 +232,7 @@
       const cd = document.getElementById('countdown');
       if (!cd) return;
       const now = new Date();
-      const m = String(59 - now.getMinutes()).padStart(2, '0');
-      const s = String(59 - now.getSeconds()).padStart(2, '0');
-      cd.textContent = `• Next live check in ${m}:${s}`;
+      cd.textContent = `• Next live check in ${String(59 - now.getMinutes()).padStart(2, '0')}:${String(59 - now.getSeconds()).padStart(2, '0')}`;
     }
     setInterval(updateCountdown, 1000);
     updateCountdown();
@@ -219,10 +248,30 @@
     function getEmbed(v) { return (v && v.embed_url) || (getVidId(v) ? embBase + getVidId(v) : ""); }
     function getThumb(v) { return (v && v.thumbnail) || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
 
-    function toggleDrawer(uid) {
-      const el = document.getElementById(uid);
-      if (el) el.classList.toggle('open');
+    function openModal(key) {
+      const v = videoStore[key];
+      if (!v) return;
+      document.getElementById('m-tier').textContent = v.tier || '📈 High Velocity';
+      document.getElementById('m-title').textContent = v.title || '';
+      document.getElementById('m-sub').textContent = `${v.channel || '-'} • ${v.source || '-'}`;
+      const rows = [
+        ['VIBV Index Score', v.score_fmt || (v.score ? Number(v.score).toLocaleString() + ' pts' : '-')],
+        ['Hourly Acceleration', v.accel || '1.0x'],
+        ['Exact Views / Votes', v.raw_views || v.views || '-'],
+        ['Velocity Speed', v.speed || '-'],
+        ['Breakout Boost', v.boost || '-'],
+        ['Channel Subscribers', v.subs || '-'],
+        ['Likes / Upvotes', v.likes || '-'],
+        ['Comments', v.comments || '-'],
+        ['Engagement Rate', v.engagement || '-'],
+        ['Polarization (C/L)', v.polarization || '-'],
+        ['Duration & Quality', `${v.duration || '-'} (${v.hd || 'HD'})`],
+        ['Upload Age', v.age || '-']
+      ];
+      document.getElementById('m-grid').innerHTML = rows.map(r => `<div class="m-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+      document.getElementById('stats-modal').classList.add('open');
     }
+    function closeModal() { document.getElementById('stats-modal').classList.remove('open'); }
 
     function playInline(wrapId, embedUrl) {
       const wrap = document.getElementById(wrapId);
@@ -233,30 +282,8 @@
       registerYTPlayer(frameId);
     }
 
-    function buildCard(v, tag, isHot, uid) {
-      const wid = `wrap-${uid}`, emb = getEmbed(v);
-      return `<div class="v-card ${isHot ? 'hot' : ''}">
-        <div class="thumb-wrap" id="${wid}" onclick="playInline('${wid}', '${emb}')">
-          <img loading="lazy" src="${getThumb(v)}" alt="${v.title || ''}" />
-          <span class="pill-tag ${isHot ? 'orange' : ''}">${tag}</span>
-          <div class="play-btn"><div class="play-circle">▶</div></div>
-        </div>
-        <div class="v-body">
-          <div>
-            <div class="v-title">${v.title || ''}</div>
-            <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">${v.channel || ''} • ${v.age || ''} • ${v.source || ''}</div>
-          </div>
-          <div class="mini-stats">
-            <div><strong>${v.views || '-'}</strong><span>Views</span></div>
-            <div><strong>${v.speed || '-'}</strong><span>Speed</span></div>
-            <div><strong>${v.boost || '-'}</strong><span>Boost</span></div>
-          </div>
-        </div>
-      </div>`;
-    }
-
-       let activeArchWrap = null;
-    function playArchiveInline(itemId, wrapId, embedUrl) {
+    let activeArchWrap = null;
+    function playArchiveInline(wrapId, embedUrl) {
       if (activeArchWrap && activeArchWrap.id !== wrapId) {
         activeArchWrap.style.width = '130px';
         activeArchWrap.style.minWidth = '130px';
@@ -277,15 +304,41 @@
       }
     }
 
+    function buildCard(v, tag, isHot, uid) {
+      videoStore[uid] = v;
+      const wid = `wrap-${uid}`, emb = getEmbed(v);
+      return `<div class="v-card ${isHot ? 'hot' : ''}">
+        <div class="thumb-wrap" id="${wid}" onclick="playInline('${wid}', '${emb}')">
+          <img loading="lazy" src="${getThumb(v)}" alt="${v.title || ''}" />
+          <span class="pill-tag ${isHot ? 'orange' : ''}">${tag}</span>
+          <div class="play-btn"><div class="play-circle">▶</div></div>
+        </div>
+        <div class="v-body">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+              <div class="v-title" style="flex:1;">${v.title || ''}</div>
+              <button class="inspect-btn" title="15-Signal Stats" onclick="openModal('${uid}')">📊</button>
+            </div>
+            <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">${v.channel || ''} • ${v.age || ''} • ${v.source || ''}</div>
+          </div>
+          <div class="mini-stats">
+            <div><strong>${v.views || '-'}</strong><span>Views</span></div>
+            <div><strong>${v.speed || '-'}</strong><span>Speed</span></div>
+            <div><strong>${v.boost || '-'}</strong><span>Boost</span></div>
+          </div>
+        </div>
+      </div>`;
+    }
 
     function renderArchive(items) {
       const list = document.getElementById('archive-list');
       if (!list) return;
       list.innerHTML = items.map((v, i) => {
-        const itemId = `arch-box-${i}`, wid = `wrap-arch-${i}`, emb = getEmbed(v);
+        const uid = `arch-${i}`, wid = `wrap-${uid}`, emb = getEmbed(v);
+        videoStore[uid] = v;
         const tag = v.badge_label || '🏆 Daily #1';
-        return `<div class="arch-item" id="${itemId}">
-          <div class="arch-top" style="flex-wrap:wrap;" onclick="playArchiveInline('${itemId}', '${wid}', '${emb}')">
+        return `<div class="arch-item">
+          <div class="arch-top" onclick="playArchiveInline('${wid}', '${emb}')">
             <div id="${wid}" style="position:relative; width:130px; min-width:130px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000; transition:width 0.2s;">
               <img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title || ''}" />
             </div>
@@ -295,8 +348,9 @@
                 ${v.updated_date || ''} • ${v.source || ''} • ${v.views || ''}
               </div>
               <div style="color:#f8fafc; font-weight:bold; font-size:0.94rem; margin:4px 0;">${v.title || ''}</div>
-              <div style="font-size:0.76rem; color:#38bdf8;">▶ Click to expand & play widescreen</div>
+              <div style="font-size:0.76rem; color:#38bdf8;">▶ Click to play widescreen</div>
             </div>
+            <button class="inspect-btn" onclick="event.stopPropagation(); openModal('${uid}')">📊 Stats</button>
           </div>
         </div>`;
       }).join('');
@@ -314,10 +368,12 @@
 
     fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
       latestData = d;
+      videoStore['main'] = d;
       document.getElementById('date').textContent = (d.updated_date || '') + (d.last_checked ? ` • Checked ${d.last_checked}` : '');
       document.getElementById('main-player').src = getEmbed(d) + '?enablejsapi=1';
       registerYTPlayer('main-player');
       document.getElementById('main-title').textContent = d.title || 'No title';
+      document.getElementById('main-actions').innerHTML = `<span class="tier-pill">${d.tier || '⚡ Breakout Surge'}</span><button class="inspect-btn" onclick="openModal('main')">📊 Full 15-Signal Stats</button>`;
       document.getElementById('main-chan').textContent = d.channel || '-';
       document.getElementById('main-age').textContent = d.age || '-';
       document.getElementById('main-src').textContent = d.source || '-';
@@ -325,18 +381,6 @@
       document.getElementById('main-views').textContent = d.views || '-';
       document.getElementById('main-speed').textContent = d.speed || '-';
       document.getElementById('main-boost').textContent = d.boost || '-';
-      document.getElementById('main-drawer-wrap').innerHTML = `
-        <button class="drawer-btn" onclick="toggleDrawer('dr-main')">📊 Full Stats</button>
-        <div class="full-stats" id="dr-main">
-          <div class="fs-row"><span>Exact Views/Votes</span><span>${d.raw_views || d.views || '-'}</span></div>
-          <div class="fs-row"><span>Likes / Upvotes</span><span>${d.likes || '-'}</span></div>
-          <div class="fs-row"><span>Comments</span><span>${d.comments || '-'}</span></div>
-          <div class="fs-row"><span>Engagement Rate</span><span>${d.engagement || '-'}</span></div>
-          <div class="fs-row"><span>Channel Subs</span><span>${d.subs || '-'}</span></div>
-          <div class="fs-row"><span>Upload Age</span><span>${d.age || '-'}</span></div>
-          <div class="fs-row"><span>Source</span><span>${d.source || '-'}</span></div>
-          <div class="fs-row"><span>VIBV Index Score</span><span>${d.score_fmt || '-'}</span></div>
-        </div>`;
 
       if (d.daily_top3 && d.daily_top3.length) {
         document.getElementById('daily-race-sec').style.display = 'block';
@@ -360,5 +404,3 @@
   </script>
 </body>
 </html>
-
- 
