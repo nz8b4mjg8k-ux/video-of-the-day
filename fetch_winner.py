@@ -59,6 +59,12 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
         title = sn.get("title", "Untitled")
         if re.search(r"\b(live|24/7)\b", title, re.I) or "🔴" in title:
             continue
+                    lang = (sn.get("defaultAudioLanguage") or sn.get("defaultLanguage") or "").lower()
+        if lang and not lang.startswith("en"):
+            continue
+        if re.search(r"[^\x00-\x7F\u2010-\u205F\u2600-\u27BF\U0001F000-\U0001FFFF]", title):
+            continue
+
         v, l, c = int(st.get("viewCount", 0)), int(st.get("likeCount", 0)), int(st.get("commentCount", 0))
         if v < min_views:
             continue
@@ -110,11 +116,12 @@ def yt_search_window(minutes, src_label, prev_speeds, min_views=5000, max_hrs=No
     if not KEY:
         return []
     ago = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    ids = [i["id"]["videoId"] for i in get_json(f"{YT_SCH}?part=id&type=video&videoEmbeddable=true&order=viewCount&publishedAfter={ago}&relevanceLanguage=en&maxResults=25&key={KEY}").get("items", []) if "videoId" in i.get("id", {})]
+    ids = [i["id"]["videoId"] for i in get_json(f"{YT_SCH}?part=id&type=video&videoEmbeddable=true&order=viewCount&publishedAfter={ago}&regionCode=US&relevanceLanguage=en&maxResults=25&key={KEY}").get("items", []) if "videoId" in i.get("id", {})]
     if not ids:
         return []
     items = get_json(f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&id={','.join(ids)}&key={KEY}").get("items", [])
     return parse_yt(items, get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items]), src_label, prev_speeds, True, min_views, max_hrs)
+
 
 def yt_trend(cid=None, n=12, prev_speeds=None, use_15=False, min_views=5000):
     if not KEY:
