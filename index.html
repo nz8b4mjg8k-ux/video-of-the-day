@@ -1,4 +1,111 @@
-  <!-- Hero Theater Stage -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIBV — Viral Index: Best Video</title>
+  <script>
+    const l = document.createElement('link');
+    l.rel = 'icon';
+    l.href = 'data:image/svg+xml,<svg xmlns="' + ['http://', 'www.w3.', 'org/2000/svg'].join('') + '" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔥</text></svg>';
+    document.head.appendChild(l);
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Helvetica Neue', Segoe UI, Roboto, system-ui, sans-serif; background: #141414; color: #fff; margin: 0; padding: 0 0 40px; overflow-x: hidden; }
+    nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(20,20,20,0.85) 100%); backdrop-filter: blur(8px); padding: 12px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #222; }
+    .nav-left { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .logo { color: #e50914; font-size: 1.7rem; font-weight: 900; letter-spacing: 1px; text-decoration: none; }
+    .nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-links a { color: #e5e5e5; text-decoration: none; font-size: 0.86rem; font-weight: 500; }
+    .nav-links a:hover { color: #fff; }
+    .meta-bar { color: #a3a3a3; font-size: 0.8rem; display: flex; align-items: center; gap: 10px; }
+    .live-pill { color: #46d369; font-weight: 700; }
+    .container { width: 95%; max-width: 1850px; margin: 0 auto; }
+    .hero-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 26px; background: linear-gradient(90deg, #181818 0%, #141414 100%); border-bottom: 1px solid #262626; padding: 20px 3%; align-items: center; }
+    .video-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 14px 40px rgba(0,0,0,0.8); }
+    .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .hero-info { display: flex; flex-direction: column; gap: 14px; }
+    .top10-badge { background: #e50914; color: #fff; font-weight: 900; font-size: 0.72rem; padding: 3px 7px; border-radius: 3px; letter-spacing: 0.5px; }
+    .tier-pill { background: rgba(255,255,255,0.12); color: #e5e5e5; padding: 3px 10px; border-radius: 4px; font-size: 0.76rem; font-weight: 600; }
+    .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .stat-box { background: #1f1f1f; padding: 10px 6px; border-radius: 6px; border: 1px solid #2d2d2d; }
+    .stat-box strong { display: block; font-size: 1.08rem; color: #fff; }
+    .stat-box span { font-size: 0.68rem; color: #a3a3a3; text-transform: uppercase; letter-spacing: 0.4px; }
+    .nf-btn-white { background: #fff; color: #000; border: 0; padding: 9px 18px; border-radius: 4px; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .nf-btn-white:hover { background: rgba(255,255,255,0.8); }
+    .nf-btn-gray { background: rgba(109, 109, 110, 0.7); color: #fff; border: 0; padding: 9px 18px; border-radius: 4px; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .nf-btn-gray:hover { background: rgba(109, 109, 110, 0.45); }
+    .lane { margin-top: 26px; position: relative; }
+    .lane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 2px; }
+    .lane-head h2 { margin: 0; font-size: 1.15rem; font-weight: 700; color: #e5e5e5; }
+    .lane-controls { display: flex; gap: 6px; }
+    .scroll-btn { background: rgba(20,20,20,0.85); color: #fff; border: 1px solid #404040; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold; }
+    .scroll-btn:hover { background: #fff; color: #000; }
+    .swimlane { display: flex; gap: 10px; overflow-x: auto; scroll-behavior: smooth; padding: 14px 4px 24px; scrollbar-width: none; }
+    .swimlane::-webkit-scrollbar { display: none; }
+    .rank-item { display: flex; align-items: center; flex: 0 0 auto; }
+    .rank-svg { width: 54px; height: 122px; flex-shrink: 0; margin-right: -10px; z-index: 1; pointer-events: none; }
+    .v-card { flex: 0 0 225px; width: 225px; background: #181818; border-radius: 6px; overflow: hidden; position: relative; transition: transform 0.22s ease, box-shadow 0.22s ease; cursor: pointer; z-index: 2; }
+    .v-card:hover { transform: scale(1.09); box-shadow: 0 12px 28px rgba(0,0,0,0.9); z-index: 20; }
+    .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .ribbon { position: absolute; top: 0; right: 6px; background: #e50914; color: #fff; font-size: 0.62rem; font-weight: 900; padding: 3px 5px; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; line-height: 1.05; text-align: center; }
+    .cat-pill { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,0.78); color: #fff; font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 3px; }
+    .hover-panel { padding: 9px 10px; background: #181818; }
+    .v-title { font-size: 0.82rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+    .circle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .c-btns { display: flex; gap: 6px; }
+    .c-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); background: rgba(42,42,42,0.7); color: #fff; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .c-btn.play { background: #fff; color: #000; border-color: #fff; }
+    .c-btn:hover { border-color: #fff; transform: scale(1.08); }
+    .mini-line { font-size: 0.7rem; color: #46d369; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bottom-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-top: 24px; align-items: start; }
+    .panel { background: #181818; padding: 18px; border-radius: 8px; border: 1px solid #262626; }
+    .sponsor { border: 1px dashed #404040; text-align: center; padding: 18px; border-radius: 8px; color: #d4d4d4; background: #181818; }
+    .search-input { width: 100%; background: #0f0f0f; border: 1px solid #333; color: #fff; padding: 9px 12px; border-radius: 4px; font-size: 0.88rem; margin-bottom: 12px; }
+    .arch-item { background: #121212; padding: 10px; border-radius: 6px; border: 1px solid #262626; margin-bottom: 8px; }
+    .arch-top { display: flex; gap: 10px; align-items: center; cursor: pointer; flex-wrap: wrap; }
+    .arch-thumb { width: 120px; min-width: 120px; aspect-ratio: 16/9; border-radius: 4px; object-fit: cover; background: #000; }
+    details.guide { background: #181818; border: 1px solid #262626; border-radius: 8px; padding: 14px 18px; margin-top: 16px; }
+    details.guide summary { cursor: pointer; font-weight: 700; color: #e5e5e5; font-size: 0.92rem; }
+    details.guide p, details.guide li { color: #a3a3a3; font-size: 0.84rem; line-height: 1.5; }
+    .eq-box { background: #0f0f0f; border-left: 3px solid #e50914; padding: 8px 10px; border-radius: 4px; font-family: monospace; font-size: 0.78rem; color: #e5e5e5; margin: 8px 0; overflow-x: auto; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-card { background: #181818; border: 1px solid #404040; border-radius: 10px; max-width: 580px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #2d2d2d; padding-bottom: 10px; margin-bottom: 12px; }
+    .modal-close { background: #262626; color: #fff; border: 0; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold; }
+    .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; font-size: 0.82rem; }
+    .m-row { display: flex; justify-content: space-between; background: #121212; padding: 7px 10px; border-radius: 4px; }
+    .m-row span:first-child { color: #a3a3a3; }
+    .m-row span:last-child { color: #fff; font-weight: 600; }
+    footer { text-align: center; margin-top: 28px; font-size: 0.8rem; color: #737373; }
+    @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } .bottom-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .v-card { flex: 0 0 195px; width: 195px; } .modal-grid { grid-template-columns: 1fr; } .scroll-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-left">
+      <a href="#" class="logo">VIBV</a>
+      <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#daily-race-sec">Top 10 Today</a>
+        <a href="#hot60-sec">Last 60m</a>
+        <a href="#cat-sec">Categories</a>
+        <a href="archive.html">Viral Vault</a>
+      </div>
+    </div>
+    <div class="meta-bar">
+      <span id="date">Loading...</span>
+      <span class="live-pill" id="countdown">• Next check --:--</span>
+    </div>
+  </nav>
+
+<!-- Hero Theater Stage -->
   <div class="hero-grid">
     <div class="video-box">
       <iframe id="main-player" src="" allowfullscreen></iframe>
