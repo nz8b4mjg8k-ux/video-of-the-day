@@ -1,184 +1,73 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VIBV — Viral Index: Best Video</title>
-  <script>
-    const l = document.createElement('link');
-    l.rel = 'icon';
-    l.href = 'data:image/svg+xml,<svg xmlns="' + ['http://', 'www.w3.', 'org/2000/svg'].join('') + '" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔥</text></svg>';
-    document.head.appendChild(l);
-  </script>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #090d16; color: #f8fafc; margin: 0; padding: 16px 0 36px; }
-    .container { width: 96%; max-width: 1480px; margin: 0 auto; }
-
-    /* Top Bar */
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 6px 4px 18px; border-bottom: 1px solid #1e293b; margin-bottom: 20px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.5px; }
-    .badge { background: #ef4444; color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
-    .meta-bar { color: #94a3b8; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .live-pill { color: #4ade80; font-weight: bold; }
-
-    /* Hero Theater Stage */
-    .hero-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 22px; background: linear-gradient(135deg, #131c31 0%, #0f172a 100%); border: 1px solid #1e293b; border-radius: 14px; padding: 18px; align-items: center; }
-    .video-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 12px 35px rgba(0,0,0,0.65); }
-    .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .hero-info { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-    .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-    .stat-box { background: #090d16; padding: 10px 6px; border-radius: 8px; border: 1px solid #1e293b; }
-    .stat-box strong { display: block; font-size: 1.08rem; color: #38bdf8; }
-    .stat-box span { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; }
-
-    .inspect-btn { background: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 6px 11px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; font-weight: 700; transition: all 0.15s; }
-    .inspect-btn:hover { border-color: #38bdf8; background: #172554; color: #fff; }
-    .tier-pill { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: bold; }
-
-    /* Netflix Swimlanes */
-    .lane { margin-top: 28px; position: relative; }
-    .lane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 2px; }
-    .lane-head h2 { margin: 0; font-size: 1.18rem; display: flex; align-items: center; gap: 8px; }
-    .lane-controls { display: flex; gap: 6px; align-items: center; }
-    .scroll-btn { background: #1e293b; color: #f8fafc; border: 1px solid #334155; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; }
-    .scroll-btn:hover { background: #38bdf8; color: #090d16; border-color: #38bdf8; }
-    .swimlane { display: flex; gap: 14px; overflow-x: auto; scroll-behavior: smooth; padding: 6px 2px 12px; scrollbar-width: none; }
-    .swimlane::-webkit-scrollbar { display: none; }
-
-    .v-card { flex: 0 0 285px; background: #131c31; border-radius: 10px; overflow: hidden; border: 1px solid #1e293b; display: flex; flex-direction: column; transition: transform 0.2s, border-color 0.2s; }
-    .v-card:hover { transform: translateY(-3px) scale(1.015); border-color: #38bdf8; }
-    .v-card.hot { border-color: rgba(249, 115, 22, 0.55); }
-    .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; cursor: pointer; overflow: hidden; }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .thumb-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .rank-num { position: absolute; bottom: -6px; left: 6px; font-size: 2.6rem; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.95), -1px -1px 0 #090d16, 1px 1px 0 #090d16; line-height: 1; pointer-events: none; }
-    .pill-tag { position: absolute; top: 8px; left: 8px; background: rgba(9, 13, 22, 0.88); color: #38bdf8; border: 1px solid #38bdf8; padding: 2px 8px; border-radius: 5px; font-size: 0.7rem; font-weight: bold; }
-    .pill-tag.orange { color: #fb923c; border-color: #f97316; }
-    .play-btn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.28); opacity: 0; transition: opacity 0.2s; }
-    .thumb-wrap:hover .play-btn { opacity: 1; }
-    .play-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(56, 189, 248, 0.95); color: #090d16; display: flex; align-items: center; justify-content: center; font-weight: bold; }
-    .v-body { padding: 11px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .v-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; line-height: 1.32; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #090d16; padding: 6px; border-radius: 6px; text-align: center; }
-    .mini-stats strong { display: block; font-size: 0.76rem; color: #38bdf8; }
-    .mini-stats span { font-size: 0.62rem; color: #94a3b8; text-transform: uppercase; }
-
-    /* Bottom Two-Column Split (Archive + Sponsor/Guide) */
-    .bottom-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-top: 28px; align-items: start; }
-    .panel { background: #131c31; padding: 18px; border-radius: 12px; border: 1px solid #1e293b; }
-    .sponsor { border: 1px dashed #475569; text-align: center; padding: 18px; border-radius: 12px; color: #cbd5e1; background: #131c31; }
-    .btn { color: #090d16; background: #38bdf8; padding: 9px 18px; border-radius: 8px; display: inline-block; font-weight: 800; text-decoration: none; margin-top: 10px; font-size: 0.88rem; }
-
-    .search-input { width: 100%; background: #090d16; border: 1px solid #334155; color: #f8fafc; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 12px; }
-    .search-input:focus { outline: none; border-color: #38bdf8; }
-    .arch-item { background: #090d16; padding: 10px; border-radius: 8px; border: 1px solid #1e293b; margin-bottom: 8px; }
-    .arch-top { display: flex; gap: 10px; align-items: center; cursor: pointer; flex-wrap: wrap; }
-    .arch-thumb { width: 120px; min-width: 120px; aspect-ratio: 16/9; border-radius: 6px; object-fit: cover; background: #000; }
-
-    details.guide { background: #131c31; border: 1px solid #1e293b; border-radius: 12px; padding: 14px 18px; margin-top: 18px; }
-    details.guide summary { cursor: pointer; font-weight: bold; color: #38bdf8; font-size: 0.94rem; }
-    details.guide p, details.guide li { color: #cbd5e1; font-size: 0.85rem; line-height: 1.5; }
-    .eq-box { background: #090d16; border: 1px solid #334155; border-left: 3px solid #38bdf8; padding: 8px 10px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; color: #e2e8f0; margin: 8px 0; overflow-x: auto; }
-
-    /* 15-Signal Stats Modal */
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
-    .modal-bg.open { display: flex; }
-    .modal-card { background: #131c31; border: 1px solid #38bdf8; border-radius: 12px; max-width: 580px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
-    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 12px; }
-    .modal-close { background: #090d16; color: #94a3b8; border: 1px solid #334155; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-weight: bold; }
-    .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; font-size: 0.82rem; }
-    .m-row { display: flex; justify-content: space-between; background: #090d16; padding: 7px 10px; border-radius: 6px; }
-    .m-row span:first-child { color: #94a3b8; }
-    .m-row span:last-child { color: #f8fafc; font-weight: 600; }
-
-    footer { text-align: center; margin-top: 28px; font-size: 0.82rem; color: #64748b; }
-    @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } .bottom-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 640px) { .v-card { flex: 0 0 245px; } .modal-grid { grid-template-columns: 1fr; } .scroll-btn { display: none; } }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <span class="badge">Live Index</span>
-        <h1>VIBV</h1>
-        <span style="color:#38bdf8; font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:0.8px;">Viral Index: Best Video</span>
-      </div>
-      <div class="meta-bar">
-        <span id="date">Loading today's winner...</span>
-        <span class="live-pill" id="countdown">• Next live check in --:--</span>
-      </div>
-    </header>
-    <!-- Hero Theater Stage: Today's #1 Overall Winner -->
-    <div class="hero-grid">
-      <div class="video-box">
-        <iframe id="main-player" src="" allowfullscreen></iframe>
-      </div>
-      <div class="hero-info">
-        <div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <span class="badge" style="background:#f59e0b; color:#090d16;">👑 #1 Today</span>
-            <span id="main-tier-wrap"></span>
-          </div>
-          <h2 id="main-title" style="margin:0 0 8px; font-size:1.38rem; line-height:1.3;">Loading today's #1 viral video...</h2>
-          <div style="font-size:0.86rem; color:#94a3b8;">
-            By <strong id="main-chan" style="color:#f8fafc;">-</strong> • Uploaded <span id="main-age">-</span> • Via <span id="main-src">-</span> • <a id="main-orig" href="#" target="_blank" style="color:#38bdf8; text-decoration:none; font-weight:600;">Original link →</a>
-          </div>
-        </div>
-        <div class="stats-3">
-          <div class="stat-box"><strong id="main-views">-</strong><span>Views / Upvotes</span></div>
-          <div class="stat-box"><strong id="main-speed">-</strong><span>Speed</span></div>
-          <div class="stat-box"><strong id="main-boost">-</strong><span>Breakout Boost</span></div>
-        </div>
-        <div id="main-actions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-      </div>
+  <!-- Hero Theater Stage -->
+  <div class="hero-grid">
+    <div class="video-box">
+      <iframe id="main-player" src="" allowfullscreen></iframe>
     </div>
+    <div class="hero-info">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <span class="top10-badge">TOP 10</span>
+          <span style="font-weight:800; font-size:0.85rem; color:#e5e5e5;">#1 Viral Video Today</span>
+          <span id="main-tier-wrap"></span>
+        </div>
+        <h2 id="main-title" style="margin:0 0 8px; font-size:1.45rem; line-height:1.25;">Loading today's #1 viral video...</h2>
+        <div style="font-size:0.86rem; color:#a3a3a3;">
+          By <strong id="main-chan" style="color:#fff;">-</strong> • Uploaded <span id="main-age">-</span> • Via <span id="main-src">-</span> • <a id="main-orig" href="#" target="_blank" style="color:#fff; text-decoration:underline;">Source →</a>
+        </div>
+      </div>
+      <div class="stats-3">
+        <div class="stat-box"><strong id="main-views">-</strong><span>Views / Upvotes</span></div>
+        <div class="stat-box"><strong id="main-speed">-</strong><span>Speed</span></div>
+        <div class="stat-box"><strong id="main-boost">-</strong><span>Breakout Boost</span></div>
+      </div>
+      <div id="main-actions" style="display:flex; gap:10px; flex-wrap:wrap;"></div>
+    </div>
+  </div>
 
-    <!-- Swimlane 0: Personalized "For You" Row (Appears once visitor interacts) -->
+  <div class="container">
+    <!-- Row 0: Personalized "Top Picks For You" -->
     <div class="lane" id="foryou-sec" style="display:none;">
       <div class="lane-head">
-        <h2>🎯 Recommended For You <span style="font-size:0.75rem; color:#94a3b8; font-weight:normal;">(Based on your watch history)</span></h2>
+        <h2>Today's Top Picks for You</h2>
         <div class="lane-controls">
-          <button class="scroll-btn" onclick="scrollLane('foryou-grid', -600)">‹</button>
-          <button class="scroll-btn" onclick="scrollLane('foryou-grid', 600)">›</button>
+          <button class="scroll-btn" onclick="scrollLane('foryou-grid', -700)">‹</button>
+          <button class="scroll-btn" onclick="scrollLane('foryou-grid', 700)">›</button>
         </div>
       </div>
       <div class="swimlane" id="foryou-grid"></div>
     </div>
 
-    <!-- Swimlane 1: Today's Top 10 Breakout Race -->
+    <!-- Row 1: Top 10 Videos Today (With Outlined Rank Numbers) -->
     <div class="lane" id="daily-race-sec" style="display:none;">
       <div class="lane-head">
-        <h2>🏁 Today's Top 10 Breakout Race</h2>
+        <h2>Top 10 Breakout Videos Today</h2>
         <div class="lane-controls">
-          <button class="scroll-btn" onclick="scrollLane('daily-race-grid', -600)">‹</button>
-          <button class="scroll-btn" onclick="scrollLane('daily-race-grid', 600)">›</button>
+          <button class="scroll-btn" onclick="scrollLane('daily-race-grid', -700)">‹</button>
+          <button class="scroll-btn" onclick="scrollLane('daily-race-grid', 700)">›</button>
         </div>
       </div>
       <div class="swimlane" id="daily-race-grid"></div>
     </div>
 
-    <!-- Swimlane 2: Last 60 Minutes Top 10 Breaking Race -->
+    <!-- Row 2: Top 10 Last 60 Minutes -->
     <div class="lane" id="hot60-sec" style="display:none;">
       <div class="lane-head">
-        <h2>🔥 Last 60 Minutes — Top 10 Breaking Race</h2>
+        <h2>Last 60 Minutes — Breaking Top 10</h2>
         <div class="lane-controls">
-          <button class="scroll-btn" onclick="scrollLane('hot60-grid', -600)">‹</button>
-          <button class="scroll-btn" onclick="scrollLane('hot60-grid', 600)">›</button>
+          <button class="scroll-btn" onclick="scrollLane('hot60-grid', -700)">‹</button>
+          <button class="scroll-btn" onclick="scrollLane('hot60-grid', 700)">›</button>
         </div>
       </div>
       <div class="swimlane" id="hot60-grid"></div>
     </div>
 
-    <!-- Swimlane 3: #1 Viral Video by Category (8 Niches) -->
+    <!-- Row 3: #1 by Category -->
     <div class="lane" id="cat-sec" style="display:none;">
       <div class="lane-head">
-        <h2>🏆 #1 Viral Video by Category</h2>
+        <h2>#1 Viral Video by Category</h2>
         <div class="lane-controls">
-          <button class="scroll-btn" onclick="scrollLane('cat-grid', -600)">‹</button>
-          <button class="scroll-btn" onclick="scrollLane('cat-grid', 600)">›</button>
+          <button class="scroll-btn" onclick="scrollLane('cat-grid', -700)">‹</button>
+          <button class="scroll-btn" onclick="scrollLane('cat-grid', 700)">›</button>
         </div>
       </div>
       <div class="swimlane" id="cat-grid"></div>
@@ -188,8 +77,8 @@
     <div class="bottom-grid">
       <div class="panel" id="archive-box" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-          <h3 style="margin:0; font-size:1.05rem; color:#f8fafc;">📜 Recent Viral Vault</h3>
-          <a href="archive.html" style="color:#38bdf8; font-size:0.82rem; font-weight:700; text-decoration:none;">Open Full Vault →</a>
+          <h3 style="margin:0; font-size:1.05rem;">Recent Viral Vault</h3>
+          <a href="archive.html" style="color:#fff; font-size:0.82rem; font-weight:700; text-decoration:underline;">Open Full Vault →</a>
         </div>
         <input type="text" id="archive-search" class="search-input" placeholder="Quick filter past winners..." oninput="filterArchive()" />
         <div id="archive-list"></div>
@@ -198,7 +87,6 @@
 
       <div>
         <div id="sponsor-container"></div>
-
         <details class="guide">
           <summary>ℹ️ How VIBV Picks Winners — 15-Signal Math & Whitepaper</summary>
           <p>VIBV evaluates every candidate across <strong>15 real-time behavioral, velocity, and cross-platform signals</strong> so genuine cultural breakouts rise to #1 regardless of channel size.</p>
@@ -215,26 +103,23 @@
       </div>
     </div>
 
-    <footer>
-      VIBV (Viral Index: Best Video) updates every hour automatically. Videos belong to their respective creators.
-    </footer>
+    <footer>VIBV (Viral Index: Best Video) updates every hour automatically. Videos belong to their respective creators.</footer>
   </div>
 
-  <!-- 15-Row Stats Inspector Pop-up Modal -->
+  <!-- 15-Signal Stats Modal -->
   <div class="modal-bg" id="stats-modal" onclick="if(event.target===this) closeModal()">
     <div class="modal-card">
       <div class="modal-head">
         <div>
           <span class="tier-pill" id="m-tier">⚡ Breakout Surge</span>
-          <h3 id="m-title" style="margin:8px 0 2px; font-size:1.05rem; color:#f8fafc;">Video Title</h3>
-          <div id="m-sub" style="font-size:0.8rem; color:#94a3b8;">Channel • Source</div>
+          <h3 id="m-title" style="margin:8px 0 2px; font-size:1.05rem;">Video Title</h3>
+          <div id="m-sub" style="font-size:0.8rem; color:#a3a3a3;">Channel • Source</div>
         </div>
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
       <div class="modal-grid" id="m-grid"></div>
     </div>
   </div>
-
   <script>
     const bookingUrl = ["https://", "buymeacoffee.", "com/vibv/e/611710"].join("");
     const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
@@ -270,12 +155,12 @@
       if (el) el.scrollBy({ left: px, behavior: 'smooth' });
     }
 
-    /* Browser-Only Personalization Engine */
     function getPrefs() {
       try { return JSON.parse(localStorage.getItem('vibv_prefs') || '{"tags":{},"words":{},"watched":[]}'); }
       catch (e) { return { tags: {}, words: {}, watched: [] }; }
     }
-           function trackInterest(v, skipReRender) {
+
+    function trackInterest(v, skipReRender) {
       if (!v) return;
       const p = getPrefs();
       const tag = v.cat_tag || v.category_name || v.source || 'General';
@@ -292,13 +177,15 @@
       const v = videoStore[uid];
       if (!v) return;
       trackInterest(v, uid.startsWith('fy-'));
-      Object.keys(ytPlayers).forEach(k => { if (ytPlayers[k]?.pauseVideo) ytPlayers[k].pauseVideo(); });
+      Object.keys(ytPlayers).forEach(k => { if (ytPlayers[k] && ytPlayers[k].pauseVideo) ytPlayers[k].pauseVideo(); });
       videoStore['main'] = v;
       document.getElementById('main-player').src = getEmbed(v) + '?autoplay=1&enablejsapi=1';
       registerYTPlayer('main-player');
       document.getElementById('main-title').textContent = v.title || 'No title';
       document.getElementById('main-tier-wrap').innerHTML = `<span class="tier-pill">${v.tier || '⚡ Breakout Surge'}</span>`;
-      document.getElementById('main-actions').innerHTML = `<button class="inspect-btn" onclick="openModal('main')">📊 Full 15-Signal Stats</button>`;
+      document.getElementById('main-actions').innerHTML = `
+        <button class="nf-btn-white" onclick="ytPlayers['main-player'] && ytPlayers['main-player'].playVideo()">▶ Play</button>
+        <button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
       document.getElementById('main-chan').textContent = v.channel || '-';
       document.getElementById('main-age').textContent = v.age || '-';
       document.getElementById('main-src').textContent = v.source || '-';
@@ -308,8 +195,6 @@
       document.getElementById('main-boost').textContent = v.boost || '-';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-
 
     function renderForYou(d) {
       const p = getPrefs();
@@ -329,7 +214,7 @@
       if (scored.length >= 2) {
         document.getElementById('foryou-sec').style.display = 'block';
         document.getElementById('foryou-grid').innerHTML = scored.slice(0, 10).map((item, i) =>
-          buildCard(item.v, item.v.cat_tag || item.v.category_name || '🎯 For You', false, 'fy-' + i, null)
+          buildCard(item.v, item.v.cat_tag || item.v.category_name || 'For You', false, 'fy-' + i, null)
         ).join('');
       }
     }
@@ -339,7 +224,7 @@
       sBox.innerHTML = `<div class="sponsor">
         <strong>🚀 Sponsor a Day on VIBV (CA$10/day)</strong><br />
         Put your Brand Name, 1-line pitch, and URL right on the homepage!<br />
-        <a href="${bookingUrl}" target="_blank" class="btn">Book Next Open Spot (CA$10) →</a>
+        <a href="${bookingUrl}" target="_blank" class="nf-btn-white" style="margin-top:10px;">Book Next Open Spot (CA$10) →</a>
       </div>`;
     }
 
@@ -347,26 +232,18 @@
       const cd = document.getElementById('countdown');
       if (!cd) return;
       const now = new Date();
-      cd.textContent = `• Next live check in ${String(59 - now.getMinutes()).padStart(2, '0')}:${String(59 - now.getSeconds()).padStart(2, '0')}`;
+      cd.textContent = `• Next check ${String(59 - now.getMinutes()).padStart(2, '0')}:${String(59 - now.getSeconds()).padStart(2, '0')}`;
     }
     setInterval(updateCountdown, 1000);
     updateCountdown();
 
-    function getVidId(v) {
-      if (!v) return "";
-      if (v.id) return v.id;
-      const u = v.original_url || "";
-      if (u.includes("v=")) return u.split("v=")[1].split("&")[0];
-      if (u.includes("youtu.be/")) return u.split("youtu.be/")[1].split("?")[0];
-      return "";
-    }
+    function getVidId(v) { return (v && v.id) || (v && v.original_url && v.original_url.includes("v=") ? v.original_url.split("v=")[1].split("&")[0] : ""); }
     function getEmbed(v) { return (v && v.embed_url) || (getVidId(v) ? embBase + getVidId(v) : ""); }
     function getThumb(v) { return (v && v.thumbnail) || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
-
     function openModal(key) {
       const v = videoStore[key];
       if (!v) return;
-      trackInterest(v);
+      trackInterest(v, key.startsWith('fy-'));
       document.getElementById('m-tier').textContent = v.tier || '📈 High Velocity';
       document.getElementById('m-title').textContent = v.title || '';
       document.getElementById('m-sub').textContent = `${v.channel || '-'} • ${v.source || '-'}`;
@@ -392,7 +269,7 @@
     }
     function closeModal() { document.getElementById('stats-modal').classList.remove('open'); }
 
-          function playInline(wrapId, embedUrl, uid) {
+    function playInline(wrapId, embedUrl, uid) {
       const wrap = document.getElementById(wrapId);
       if (!wrap || !embedUrl) return;
       if (uid && videoStore[uid]) trackInterest(videoStore[uid], uid.startsWith('fy-'));
@@ -401,7 +278,6 @@
       wrap.innerHTML = `<iframe id="${frameId}" src="${embedUrl}?autoplay=1&enablejsapi=1" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
       registerYTPlayer(frameId);
     }
-
 
     let activeArchWrap = null;
     function playArchiveInline(wrapId, embedUrl, uid) {
@@ -412,7 +288,7 @@
       }
       const wrap = document.getElementById(wrapId);
       if (!wrap || !embedUrl) return;
-      if (uid && videoStore[uid]) trackInterest(videoStore[uid]);
+      if (uid && videoStore[uid]) trackInterest(videoStore[uid], false);
       wrap.style.width = '100%';
       wrap.style.minWidth = '100%';
       wrap.style.marginBottom = '10px';
@@ -426,36 +302,31 @@
       }
     }
 
-    function buildCard(v, tag, isHot, uid, rankNum) {
+    function rankSvg(n) {
+      return `<svg class="rank-svg" viewBox="0 0 70 130"><text x="35" y="112" text-anchor="middle" font-size="115" font-weight="900" font-family="Arial Black, Impact, sans-serif" fill="#141414" stroke="#595959" stroke-width="4">${n}</text></svg>`;
+    }
+
+    function buildCard(v, tag, isTop10, uid, rankNum) {
       videoStore[uid] = v;
       const wid = `wrap-${uid}`, emb = getEmbed(v);
-      const rk = rankNum ? `<span class="rank-num">${rankNum}</span>` : '';
-      return `<div class="v-card ${isHot ? 'hot' : ''}">
+      const cardHtml = `<div class="v-card">
         <div class="thumb-wrap" id="${wid}" onclick="playInline('${wid}', '${emb}', '${uid}')">
           <img loading="lazy" src="${getThumb(v)}" alt="${v.title || ''}" />
-          <span class="pill-tag ${isHot ? 'orange' : ''}">${tag}</span>
-          ${rk}
-          <div class="play-btn"><div class="play-circle">▶</div></div>
+          ${isTop10 ? '<div class="ribbon">TOP<br>10</div>' : `<span class="cat-pill">${tag}</span>`}
         </div>
-        <div class="v-body">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
-              <div class="v-title" style="flex:1;">${v.title || ''}</div>
-                            <div style="display:flex; gap:4px;">
-                <button class="inspect-btn" style="padding:3px 7px; font-size:0.72rem;" title="Watch in Big Theater Player" onclick="sendToTheater('${uid}')">⛶</button>
-                <button class="inspect-btn" style="padding:3px 7px; font-size:0.72rem;" title="15-Signal Stats" onclick="openModal('${uid}')">📊</button>
-              </div>
-
+        <div class="hover-panel">
+          <div class="circle-row">
+            <div class="c-btns">
+              <button class="c-btn play" title="Play Inline" onclick="playInline('${wid}', '${emb}', '${uid}')">▶</button>
+              <button class="c-btn" title="Watch in Big Hero Theater" onclick="sendToTheater('${uid}')">⛶</button>
             </div>
-            <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:7px;">${v.channel || ''} • ${v.age || ''}</div>
+            <button class="c-btn" title="15-Signal Stats" onclick="openModal('${uid}')">⌄</button>
           </div>
-          <div class="mini-stats">
-            <div><strong>${v.views || '-'}</strong><span>Views</span></div>
-            <div><strong>${v.speed || '-'}</strong><span>Speed</span></div>
-            <div><strong>${v.boost || '-'}</strong><span>Boost</span></div>
-          </div>
+          <div class="v-title" title="${v.title || ''}">${v.title || ''}</div>
+          <div class="mini-line">${v.views || '-'} • ${v.speed || '-'} • ${v.boost || '-'}</div>
         </div>
       </div>`;
+      return rankNum ? `<div class="rank-item">${rankSvg(rankNum)}${cardHtml}</div>` : cardHtml;
     }
 
     function renderArchive(items) {
@@ -467,17 +338,17 @@
         const tag = v.badge_label || '🏆 Daily #1';
         return `<div class="arch-item">
           <div class="arch-top" onclick="playArchiveInline('${wid}', '${emb}', '${uid}')">
-            <div id="${wid}" style="position:relative; width:120px; min-width:120px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000; transition:width 0.2s;">
+            <div id="${wid}" style="position:relative; width:120px; min-width:120px; aspect-ratio:16/9; border-radius:4px; overflow:hidden; background:#000; transition:width 0.2s;">
               <img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title || ''}" />
             </div>
             <div style="flex:1; min-width:180px;">
-              <div style="font-size:0.74rem; color:#94a3b8;">
-                <span style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:1px 6px; border-radius:4px; font-weight:bold; margin-right:5px;">${tag}</span>
+              <div style="font-size:0.74rem; color:#a3a3a3;">
+                <span style="background:#e50914; color:#fff; padding:1px 6px; border-radius:3px; font-weight:bold; margin-right:5px;">${tag}</span>
                 ${v.updated_date || ''}
               </div>
-              <div style="color:#f8fafc; font-weight:bold; font-size:0.9rem; margin:3px 0;">${v.title || ''}</div>
+              <div style="color:#fff; font-weight:bold; font-size:0.88rem; margin:3px 0;">${v.title || ''}</div>
             </div>
-            <button class="inspect-btn" style="padding:4px 8px; font-size:0.74rem;" onclick="event.stopPropagation(); openModal('${uid}')">📊</button>
+            <button class="c-btn" title="15-Signal Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button>
           </div>
         </div>`;
       }).join('');
@@ -492,7 +363,7 @@
         (i.badge_label || "").toLowerCase().includes(q)
       ) : latestData.history;
       renderArchive(matches.slice(0, 6));
-      document.getElementById('archive-more-btn').innerHTML = `<a href="archive.html" class="btn">📜 Open Full Viral Vault (${latestData.history.length} Saved) →</a>`;
+      document.getElementById('archive-more-btn').innerHTML = `<a href="archive.html" class="nf-btn-white" style="margin-top:8px;">Open Full Viral Vault (${latestData.history.length} Saved) →</a>`;
     }
 
     fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
@@ -503,7 +374,9 @@
       registerYTPlayer('main-player');
       document.getElementById('main-title').textContent = d.title || 'No title';
       document.getElementById('main-tier-wrap').innerHTML = `<span class="tier-pill">${d.tier || '⚡ Breakout Surge'}</span>`;
-      document.getElementById('main-actions').innerHTML = `<button class="inspect-btn" onclick="openModal('main')">📊 Full 15-Signal Stats</button>`;
+      document.getElementById('main-actions').innerHTML = `
+        <button class="nf-btn-white" onclick="ytPlayers['main-player'] && ytPlayers['main-player'].playVideo()">▶ Play</button>
+        <button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
       document.getElementById('main-chan').textContent = d.channel || '-';
       document.getElementById('main-age').textContent = d.age || '-';
       document.getElementById('main-src').textContent = d.source || '-';
@@ -515,12 +388,12 @@
       const dList = d.daily_top10 || d.daily_top3 || [];
       if (dList.length) {
         document.getElementById('daily-race-sec').style.display = 'block';
-        document.getElementById('daily-race-grid').innerHTML = dList.map((v, i) => buildCard(v, `#${i + 1} Today`, false, 'day-' + i, i + 1)).join('');
+        document.getElementById('daily-race-grid').innerHTML = dList.map((v, i) => buildCard(v, `#${i + 1} Today`, true, 'day-' + i, i + 1)).join('');
       }
       const hList = d.hot_60m_top10 || d.hot_60m_top3 || [];
       if (hList.length) {
         document.getElementById('hot60-sec').style.display = 'block';
-        document.getElementById('hot60-grid').innerHTML = hList.map((v, i) => buildCard(v, `🔥 #${i + 1} (60m)`, true, 'h60-' + i, i + 1)).join('');
+        document.getElementById('hot60-grid').innerHTML = hList.map((v, i) => buildCard(v, `#${i + 1} (60m)`, true, 'h60-' + i, i + 1)).join('');
       }
       if (d.categories && d.categories.length) {
         document.getElementById('cat-sec').style.display = 'block';
@@ -537,3 +410,4 @@
   </script>
 </body>
 </html>
+
