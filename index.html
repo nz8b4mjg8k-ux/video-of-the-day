@@ -275,7 +275,7 @@
       try { return JSON.parse(localStorage.getItem('vibv_prefs') || '{"tags":{},"words":{},"watched":[]}'); }
       catch (e) { return { tags: {}, words: {}, watched: [] }; }
     }
-    function trackInterest(v) {
+           function trackInterest(v, skipReRender) {
       if (!v) return;
       const p = getPrefs();
       const tag = v.cat_tag || v.category_name || v.source || 'General';
@@ -285,8 +285,31 @@
       });
       if (v.id && !p.watched.includes(v.id)) p.watched.push(v.id);
       localStorage.setItem('vibv_prefs', JSON.stringify(p));
-      if (latestData) renderForYou(latestData);
+      if (latestData && !skipReRender) renderForYou(latestData);
     }
+
+    function sendToTheater(uid) {
+      const v = videoStore[uid];
+      if (!v) return;
+      trackInterest(v, uid.startsWith('fy-'));
+      Object.keys(ytPlayers).forEach(k => { if (ytPlayers[k]?.pauseVideo) ytPlayers[k].pauseVideo(); });
+      videoStore['main'] = v;
+      document.getElementById('main-player').src = getEmbed(v) + '?autoplay=1&enablejsapi=1';
+      registerYTPlayer('main-player');
+      document.getElementById('main-title').textContent = v.title || 'No title';
+      document.getElementById('main-tier-wrap').innerHTML = `<span class="tier-pill">${v.tier || '⚡ Breakout Surge'}</span>`;
+      document.getElementById('main-actions').innerHTML = `<button class="inspect-btn" onclick="openModal('main')">📊 Full 15-Signal Stats</button>`;
+      document.getElementById('main-chan').textContent = v.channel || '-';
+      document.getElementById('main-age').textContent = v.age || '-';
+      document.getElementById('main-src').textContent = v.source || '-';
+      document.getElementById('main-orig').href = v.original_url || '#';
+      document.getElementById('main-views').textContent = v.views || '-';
+      document.getElementById('main-speed').textContent = v.speed || '-';
+      document.getElementById('main-boost').textContent = v.boost || '-';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+
 
     function renderForYou(d) {
       const p = getPrefs();
@@ -369,15 +392,16 @@
     }
     function closeModal() { document.getElementById('stats-modal').classList.remove('open'); }
 
-    function playInline(wrapId, embedUrl, uid) {
+          function playInline(wrapId, embedUrl, uid) {
       const wrap = document.getElementById(wrapId);
       if (!wrap || !embedUrl) return;
-      if (uid && videoStore[uid]) trackInterest(videoStore[uid]);
+      if (uid && videoStore[uid]) trackInterest(videoStore[uid], uid.startsWith('fy-'));
       wrap.onclick = null;
       const frameId = 'yt-' + wrapId;
       wrap.innerHTML = `<iframe id="${frameId}" src="${embedUrl}?autoplay=1&enablejsapi=1" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
       registerYTPlayer(frameId);
     }
+
 
     let activeArchWrap = null;
     function playArchiveInline(wrapId, embedUrl, uid) {
@@ -417,7 +441,11 @@
           <div>
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
               <div class="v-title" style="flex:1;">${v.title || ''}</div>
-              <button class="inspect-btn" style="padding:3px 7px; font-size:0.72rem;" title="15-Signal Stats" onclick="openModal('${uid}')">📊</button>
+                            <div style="display:flex; gap:4px;">
+                <button class="inspect-btn" style="padding:3px 7px; font-size:0.72rem;" title="Watch in Big Theater Player" onclick="sendToTheater('${uid}')">⛶</button>
+                <button class="inspect-btn" style="padding:3px 7px; font-size:0.72rem;" title="15-Signal Stats" onclick="openModal('${uid}')">📊</button>
+              </div>
+
             </div>
             <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:7px;">${v.channel || ''} • ${v.age || ''}</div>
           </div>
