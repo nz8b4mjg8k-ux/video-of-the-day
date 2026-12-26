@@ -60,6 +60,14 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
         v, l, c = int(st.get("viewCount", 0)), int(st.get("likeCount", 0)), int(st.get("commentCount", 0))
         if v < min_views:
             continue
+        if (c / max(v, 1)) < 0.0005:
+            continue
+        blob = f"{title} {sn.get('description', '')[:400]}".lower()
+        if re.search(r"(#ai\b|#aigenerated|#aishorts|#aiart|#sora|#kling|#runway|#midjourney|#ghibli|#ghibili|ai drama|ai soap|ai short film|ai story|ai movie|veo\s*[23]|hailuo)", blob):
+            continue
+        if re.search(r"\b(ep|episode|part)\s*\d+\b", title, re.I) and (c / max(v, 1)) < 0.0012:
+            continue
+
         pub = datetime.datetime.fromisoformat(sn.get("publishedAt", "").replace("Z", "+00:00"))
         hrs = max((now - pub).total_seconds() / 3600.0, 0.15)
         if max_hrs and hrs > max_hrs:
