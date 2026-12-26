@@ -69,7 +69,7 @@
     .arch-item { background: #121212; padding: 10px; border-radius: 6px; border: 1px solid #262626; margin-bottom: 8px; }
     .arch-top { display: flex; gap: 10px; align-items: center; cursor: pointer; flex-wrap: wrap; }
     .arch-thumb { width: 120px; min-width: 120px; aspect-ratio: 16/9; border-radius: 4px; object-fit: cover; background: #000; }
-    details.guide { background: #181818; border: 1px solid #262626; border-radius: 8px; padding: 14px 18px; margin-top: 16px; }
+    details.guide { background: #181818; border: 1px solid #262626; border-radius: 8px; padding: 14px 18px; }
     details.guide summary { cursor: pointer; font-weight: 700; color: #e5e5e5; font-size: 0.92rem; }
     details.guide p, details.guide li { color: #a3a3a3; font-size: 0.84rem; line-height: 1.5; }
     .eq-box { background: #0f0f0f; border-left: 3px solid #e50914; padding: 8px 10px; border-radius: 4px; font-family: monospace; font-size: 0.78rem; color: #e5e5e5; margin: 8px 0; overflow-x: auto; }
@@ -104,8 +104,7 @@
       <span class="live-pill" id="countdown">• Next check --:--</span>
     </div>
   </nav>
-
-<!-- Hero Theater Stage -->
+  <!-- Hero Theater Stage -->
   <div class="hero-grid">
     <div class="video-box">
       <iframe id="main-player" src="" allowfullscreen></iframe>
@@ -132,6 +131,9 @@
   </div>
 
   <div class="container">
+    <!-- Top Sponsor Banner -->
+    <div id="sponsor-container" style="margin-top:16px;"></div>
+
     <!-- Row 0: Personalized "Top Picks For You" -->
     <div class="lane" id="foryou-sec" style="display:none;">
       <div class="lane-head">
@@ -144,7 +146,7 @@
       <div class="swimlane" id="foryou-grid"></div>
     </div>
 
-    <!-- Row 1: Top 10 Videos Today (With Outlined Rank Numbers) -->
+    <!-- Row 1: Top 10 Videos Today -->
     <div class="lane" id="daily-race-sec" style="display:none;">
       <div class="lane-head">
         <h2>Top 10 Breakout Videos Today</h2>
@@ -180,7 +182,7 @@
       <div class="swimlane" id="cat-grid"></div>
     </div>
 
-    <!-- Bottom Two-Column Split: Vault Preview + Sponsor & Whitepaper -->
+    <!-- Bottom Two-Column Split: Vault Preview + Whitepaper -->
     <div class="bottom-grid">
       <div class="panel" id="archive-box" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
@@ -193,8 +195,7 @@
       </div>
 
       <div>
-        <div id="sponsor-container"></div>
-        <details class="guide">
+        <details class="guide" open>
           <summary>ℹ️ How VIBV Picks Winners — 15-Signal Math & Whitepaper</summary>
           <p>VIBV evaluates every candidate across <strong>15 real-time behavioral, velocity, and cross-platform signals</strong> so genuine cultural breakouts rise to #1 regardless of channel size.</p>
           <div class="eq-box">VIBV Score = Weighted_Velocity × M_accel × M_surprise × M_reaction × M_social × M_quality</div>
@@ -211,6 +212,22 @@
     </div>
 
     <footer>VIBV (Viral Index: Best Video) updates every hour automatically. Videos belong to their respective creators.</footer>
+  </div>
+
+  <!-- In-Place Theater Lightbox Modal -->
+  <div class="modal-bg" id="theater-modal" onclick="if(event.target===this) closeTheater()">
+    <div class="modal-card" style="max-width:960px; padding:16px;">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <div>
+          <h3 id="t-title" style="margin:0 0 3px; font-size:1.15rem;">Video Title</h3>
+          <div id="t-sub" style="font-size:0.82rem; color:#a3a3a3;">Channel • Stats</div>
+        </div>
+        <button class="modal-close" onclick="closeTheater()">✕</button>
+      </div>
+      <div class="video-box">
+        <iframe id="theater-frame" src="" allow="autoplay; allowfullscreen" allowfullscreen></iframe>
+      </div>
+    </div>
   </div>
 
   <!-- 15-Signal Stats Modal -->
@@ -285,22 +302,15 @@
       if (!v) return;
       trackInterest(v, uid.startsWith('fy-'));
       Object.keys(ytPlayers).forEach(k => { if (ytPlayers[k] && ytPlayers[k].pauseVideo) ytPlayers[k].pauseVideo(); });
-      videoStore['main'] = v;
-      document.getElementById('main-player').src = getEmbed(v) + '?autoplay=1&enablejsapi=1';
-      registerYTPlayer('main-player');
-      document.getElementById('main-title').textContent = v.title || 'No title';
-      document.getElementById('main-tier-wrap').innerHTML = `<span class="tier-pill">${v.tier || '⚡ Breakout Surge'}</span>`;
-      document.getElementById('main-actions').innerHTML = `
-        <button class="nf-btn-white" onclick="ytPlayers['main-player'] && ytPlayers['main-player'].playVideo()">▶ Play</button>
-        <button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
-      document.getElementById('main-chan').textContent = v.channel || '-';
-      document.getElementById('main-age').textContent = v.age || '-';
-      document.getElementById('main-src').textContent = v.source || '-';
-      document.getElementById('main-orig').href = v.original_url || '#';
-      document.getElementById('main-views').textContent = v.views || '-';
-      document.getElementById('main-speed').textContent = v.speed || '-';
-      document.getElementById('main-boost').textContent = v.boost || '-';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('t-title').textContent = v.title || 'Untitled';
+      document.getElementById('t-sub').textContent = `${v.channel || '-'} • ${v.views || '-'} • ${v.speed || '-'} • ${v.boost || '-'}`;
+      document.getElementById('theater-frame').src = getEmbed(v) + '?autoplay=1&enablejsapi=1';
+      document.getElementById('theater-modal').classList.add('open');
+    }
+
+    function closeTheater() {
+      document.getElementById('theater-frame').src = '';
+      document.getElementById('theater-modal').classList.remove('open');
     }
 
     function renderForYou(d) {
@@ -328,10 +338,9 @@
 
     const sBox = document.getElementById('sponsor-container');
     if (sBox) {
-      sBox.innerHTML = `<div class="sponsor">
-        <strong>🚀 Sponsor a Day on VIBV (CA$10/day)</strong><br />
-        Put your Brand Name, 1-line pitch, and URL right on the homepage!<br />
-        <a href="${bookingUrl}" target="_blank" class="nf-btn-white" style="margin-top:10px;">Book Next Open Spot (CA$10) →</a>
+      sBox.innerHTML = `<div class="sponsor" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 18px; text-align:left;">
+        <div><strong>🚀 Sponsor a Day on VIBV (CA$10/day)</strong> — <span style="color:#a3a3a3;">Feature your brand name, 1-line pitch, and link right on the homepage.</span></div>
+        <a href="${bookingUrl}" target="_blank" class="nf-btn-white" style="margin:0; padding:7px 14px; font-size:0.84rem;">Book Next Open Spot (CA$10) →</a>
       </div>`;
     }
 
@@ -425,7 +434,7 @@
           <div class="circle-row">
             <div class="c-btns">
               <button class="c-btn play" title="Play Inline" onclick="playInline('${wid}', '${emb}', '${uid}')">▶</button>
-              <button class="c-btn" title="Watch in Big Hero Theater" onclick="sendToTheater('${uid}')">⛶</button>
+              <button class="c-btn" title="Watch in Theater Pop-up" onclick="sendToTheater('${uid}')">⛶</button>
             </div>
             <button class="c-btn" title="15-Signal Stats" onclick="openModal('${uid}')">⌄</button>
           </div>
@@ -517,4 +526,3 @@
   </script>
 </body>
 </html>
-
