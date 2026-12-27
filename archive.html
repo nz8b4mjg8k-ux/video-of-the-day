@@ -13,66 +13,90 @@
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Helvetica Neue', Segoe UI, Roboto, system-ui, sans-serif; background: #141414; color: #fff; margin: 0; padding: 0 0 50px; overflow-x: hidden; }
-    nav { position: sticky; top: 0; z-index: 100; background: rgba(15,15,15,0.92); backdrop-filter: blur(8px); padding: 12px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #222; }
-    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .logo { color: #e50914; font-size: 1.65rem; font-weight: 900; letter-spacing: 1px; text-decoration: none; }
-    .nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
-    .nav-links a { color: #d4d4d4; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+    nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(180deg, rgba(0,0,0,0.94) 0%, rgba(20,20,20,0.88) 100%); backdrop-filter: blur(10px); padding: 11px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #242424; }
+    .nav-left { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .brand-lockup { display: inline-flex; align-items: baseline; gap: 9px; text-decoration: none; }
+    .logo { color: #e50914; font-size: 1.7rem; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 18px rgba(229, 9, 20, 0.35); }
+    .brand-sub { color: #a3a3a3; font-size: 0.68rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; border-left: 1px solid #333; padding-left: 9px; }
+    .nav-links { display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { color: #e5e5e5; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
     .nav-links a:hover { color: #fff; }
-    .container { width: 95%; max-width: 1400px; margin: 0 auto; }
-    .vault-header { padding: 28px 3% 20px; background: linear-gradient(180deg, #1f1416 0%, #141414 100%); border-bottom: 1px solid #262626; }
-    .vault-header h1 { margin: 0 0 6px; font-size: 1.85rem; }
-    .vault-sub { color: #a3a3a3; font-size: 0.88rem; margin-bottom: 16px; }
-    .search-box { width: 100%; max-width: 640px; background: #0f0f0f; border: 1px solid #333; color: #fff; padding: 11px 14px; border-radius: 6px; font-size: 0.92rem; margin-bottom: 14px; }
+    .back-num1 { background: rgba(229, 9, 20, 0.72); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 6px 13px; border-radius: 5px; font-size: 0.8rem; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .back-num1:hover { background: #e50914; }
+    .container { width: 95%; max-width: 1850px; margin: 0 auto; }
+    .vault-header { padding: 24px 3% 18px; background: linear-gradient(180deg, #1f1416 0%, #141414 100%); border-bottom: 1px solid #262626; }
+    .vault-header h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    .vault-sub { color: #a3a3a3; font-size: 0.86rem; margin-bottom: 14px; }
+    .search-box { width: 100%; max-width: 640px; background: #0f0f0f; border: 1px solid #333; color: #fff; padding: 10px 14px; border-radius: 6px; font-size: 0.9rem; margin-bottom: 12px; }
     .search-box:focus { outline: none; border-color: #e50914; }
-    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .f-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #e5e5e5; padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .filter-pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .f-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #e5e5e5; padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .f-pill:hover, .f-pill.active { background: #fff; color: #000; border-color: #fff; }
-    .vault-list { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
-    .v-row { background: #181818; border: 1px solid #262626; border-radius: 8px; padding: 12px; display: flex; gap: 14px; align-items: center; transition: border-color 0.15s, background 0.15s; cursor: pointer; }
-    .v-row:hover { border-color: #525252; background: #1f1f1f; }
-    .v-thumb { position: relative; width: 168px; min-width: 168px; aspect-ratio: 16/9; border-radius: 5px; overflow: hidden; background: #000; }
-    .v-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .play-ov { position: absolute; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s; font-size: 1.4rem; }
-    .v-row:hover .play-ov { opacity: 1; }
-    .v-info { flex: 1; min-width: 200px; }
-    .v-meta { font-size: 0.76rem; color: #a3a3a3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
-    .frosted-tag { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.22); color: #f5f5f5; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
-    .v-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 5px; line-height: 1.3; }
-    .v-stats { font-size: 0.78rem; color: #46d369; font-weight: 700; }
-    .v-actions { display: flex; gap: 8px; }
-    .c-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.45); background: rgba(42,42,42,0.8); color: #fff; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .vault-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; margin-top: 22px; }
+    .v-card { background: #181818; border-radius: 6px; overflow: hidden; transition: transform 0.22s ease, box-shadow 0.22s ease; cursor: pointer; }
+    @media (hover: hover) { .v-card:hover { transform: scale(1.06); box-shadow: 0 12px 28px rgba(0,0,0,0.9); z-index: 15; } }
+    .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .cat-pill { position: absolute; top: 8px; left: 8px; background: rgba(15, 15, 15, 0.68); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.25); color: #f5f5f5; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; z-index: 8; cursor: pointer; }
+    .cat-pill:hover { background: rgba(255,255,255,0.25); border-color: #fff; color: #fff; }
+    .hover-panel { padding: 9px 10px; }
+    .v-title { font-size: 0.82rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 7px; }
+    .circle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .c-btns { display: flex; gap: 7px; }
+    .c-btn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); background: rgba(42,42,42,0.8); color: #fff; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .c-btn.play { background: #fff; color: #000; border-color: #fff; }
-    .c-btn:hover { border-color: #fff; transform: scale(1.06); }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    .mini-line { font-size: 0.7rem; color: #46d369; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nf-btn-white { background: #fff; color: #000; border: 0; padding: 7px 12px; border-radius: 4px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .nf-btn-gray { background: rgba(109,109,110,0.7); color: #fff; border: 0; padding: 7px 11px; border-radius: 4px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
     .modal-card { background: #181818; border: 1px solid #404040; border-radius: 10px; max-width: 580px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #2d2d2d; padding-bottom: 10px; margin-bottom: 12px; }
-    .modal-close { background: #262626; color: #fff; border: 0; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold; }
+    .modal-close { background: #262626; color: #fff; border: 0; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-weight: bold; }
     .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; font-size: 0.82rem; }
     .m-row { display: flex; justify-content: space-between; background: #121212; padding: 7px 10px; border-radius: 4px; }
     .m-row span:first-child { color: #a3a3a3; }
     .m-row span:last-child { color: #fff; font-weight: 600; }
     .video-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 8px; overflow: hidden; background: #000; }
     .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    @media (max-width: 640px) { .v-row { flex-direction: column; align-items: flex-start; } .v-thumb { width: 100%; } .modal-grid { grid-template-columns: 1fr; } }
+    footer { text-align: center; margin-top: 32px; font-size: 0.8rem; color: #737373; }
+    footer a { color: #a3a3a3; text-decoration: underline; }
+    @media (max-width: 640px) {
+      .nav-left { width: 100%; justify-content: space-between; }
+      .nav-links { width: 100%; padding-top: 6px; border-top: 1px solid #222; gap: 14px; }
+      .brand-sub { font-size: 0.6rem; letter-spacing: 1px; }
+      .vault-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .modal-bg { padding: 0; align-items: flex-end; }
+      .modal-card { border-radius: 16px 16px 0 0; max-width: 100%; max-height: 92vh; padding: 16px; }
+      .modal-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <nav>
     <div class="nav-left">
-      <a href="index.html" class="logo">VIBV</a>
+      <a href="index.html" class="brand-lockup">
+        <span class="logo">VIBV</span>
+        <span class="brand-sub">Viral Index • Best Video</span>
+      </a>
       <div class="nav-links">
-        <a href="index.html">← Back to Live Rankings</a>
-        <a href="category.html?cat=Breakout">Browse Categories</a>
+        <a href="index.html">Home</a>
+        <a href="index.html#daily-race-sec">Top 10 Today</a>
+        <a href="index.html#hot60-sec">Last 60m</a>
+        <a href="index.html#cat-sec">Categories</a>
+        <a href="index.html#endless-sec">Endless Feed</a>
+        <a href="archive.html" style="color:#fff;">Viral Vault</a>
       </div>
     </div>
-    <div style="font-size:0.8rem; color:#46d369; font-weight:700;" id="vault-count">Loading Vault...</div>
+    <a href="index.html" class="back-num1">🏆 Back to #1 Video</a>
   </nav>
 
   <div class="vault-header">
     <div class="container">
-      <h1>VIBV — Full Viral Vault</h1>
+      <h1>VIBV — Full Viral Vault <span id="vault-count" style="font-size:0.88rem; color:#46d369; font-weight:700;"></span></h1>
       <div class="vault-sub">Searchable archive of historical daily #1 winners, category champions, and North American breakout hits.</div>
       <input type="text" id="search-input" class="search-box" placeholder="Search by title, creator, category, or date..." oninput="applyFilters()" />
       <div class="filter-pills" id="pill-bar"></div>
@@ -80,22 +104,29 @@
   </div>
 
   <div class="container">
-    <div class="vault-list" id="vault-list"></div>
+    <div class="vault-grid" id="vault-grid"></div>
+    <footer>
+      VIBV (Viral Index: Best Video) — Live North American Viral Index. Videos belong to their respective creators. •
+      <a href="methodology.html">∑ 15-Signal Math &amp; Methodology</a>
+    </footer>
   </div>
 
-  <!-- In-Place Theater Lightbox Modal -->
+  <!-- In-Place Theater Lightbox Modal (With Endless Next/Prev & Mobile Swipe) -->
   <div class="modal-bg" id="theater-modal" onclick="if(event.target===this) closeTheater()">
-    <div class="modal-card" style="max-width:960px; padding:16px;">
+    <div class="modal-card" id="theater-card" style="max-width:960px; padding:16px;">
       <div class="modal-head" style="margin-bottom:10px;">
         <div>
-          <h3 id="t-title" style="margin:0 0 3px; font-size:1.15rem;">Video Title</h3>
-          <div id="t-sub" style="font-size:0.82rem; color:#a3a3a3;">Channel • Stats</div>
+          <h3 id="t-title" style="margin:0 0 3px; font-size:1.1rem;">Video Title</h3>
+          <div id="t-sub" style="font-size:0.8rem; color:#a3a3a3;">Channel • Stats</div>
         </div>
-        <button class="modal-close" onclick="closeTheater()">✕</button>
+        <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+          <button class="nf-btn-gray" onclick="stepTheater(-1)">‹ Prev</button>
+          <button class="nf-btn-white" onclick="stepTheater(1)">Next ›</button>
+          <button class="modal-close" onclick="closeTheater()">✕</button>
+        </div>
       </div>
-      <div class="video-box">
-        <iframe id="theater-frame" src="" allow="autoplay; encrypted-media; allowfullscreen" allowfullscreen></iframe>
-      </div>
+      <div class="video-box"><iframe id="theater-frame" src="" allow="autoplay; encrypted-media; allowfullscreen" allowfullscreen></iframe></div>
+      <div style="text-align:center; font-size:0.74rem; color:#737373; margin-top:8px;">Swipe up/down on mobile or press ← / → arrow keys to binge endlessly</div>
     </div>
   </div>
 
@@ -104,7 +135,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <span class="frosted-tag" id="m-tier">⚡ Breakout Surge</span>
+          <span style="background:rgba(255,255,255,0.12); padding:3px 9px; border-radius:4px; font-size:0.75rem; font-weight:700;" id="m-tier">⚡ Breakout Surge</span>
           <h3 id="m-title" style="margin:8px 0 2px; font-size:1.05rem;">Video Title</h3>
           <div id="m-sub" style="font-size:0.8rem; color:#a3a3a3;">Channel • Source</div>
         </div>
@@ -117,21 +148,15 @@
   <script>
     const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
     const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
-    let allItems = [];
-    let activeFilter = "ALL";
+    let allItems = [], activeFilter = "ALL", currentTheaterUid = null;
     const store = {};
 
     const filterTabs = [
-      { id: "ALL", label: "All Winners" },
-      { id: "Daily #1", label: "🏆 Daily #1" },
-      { id: "Music", label: "🎵 Music" },
-      { id: "Gaming", label: "🎮 Gaming" },
-      { id: "Pop Culture", label: "🎬 Pop Culture" },
-      { id: "Comedy", label: "😂 Comedy" },
-      { id: "Sports", label: "⚽ Sports" },
-      { id: "Tech & Future", label: "🚀 Tech & Future" },
-      { id: "Animals", label: "🐾 Animals" },
-      { id: "Creators", label: "🔥 Creators" }
+      { id: "ALL", label: "All Winners" }, { id: "Daily #1", label: "🏆 Daily #1" },
+      { id: "Music", label: "🎵 Music" }, { id: "Gaming", label: "🎮 Gaming" },
+      { id: "Pop Culture", label: "🎬 Pop Culture" }, { id: "Comedy", label: "😂 Comedy" },
+      { id: "Sports", label: "⚽ Sports" }, { id: "Tech & Future", label: "🚀 Tech & Future" },
+      { id: "Animals", label: "🐾 Animals" }, { id: "Creators", label: "🔥 Creators" }
     ];
 
     function renderPills() {
@@ -145,17 +170,54 @@
     function getEmbed(v) { return (v && v.embed_url) || (getVidId(v) ? embBase + getVidId(v) : ""); }
     function getThumb(v) { return (v && v.thumbnail) || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
 
+    function formatMiniStats(v) {
+      const parts = [v.views || '-', v.speed ? `${v.speed} avg` : ''];
+      if ((v.raw_boost || 0) >= 1.0 && v.boost) parts.push(v.boost);
+      if (v.age) parts.push(`Uploaded ${v.age}`);
+      return parts.filter(Boolean).join(' • ');
+    }
+
+    function playInline(wid, emb) {
+      const w = document.getElementById(wid);
+      if (!w || !emb || w.querySelector('iframe')) return;
+      w.onclick = null;
+      w.innerHTML = `<iframe src="${emb}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; allowfullscreen" allowfullscreen></iframe>`;
+    }
+
     function openTheater(uid) {
       const v = store[uid];
       if (!v) return;
+      currentTheaterUid = uid;
       document.getElementById('t-title').textContent = v.title || '';
-      document.getElementById('t-sub').textContent = `${v.channel || '-'} • ${v.views || '-'} • ${v.speed || '-'} • ${v.boost || '-'}`;
+      document.getElementById('t-sub').textContent = `${v.channel || '-'} • ${formatMiniStats(v)}`;
       document.getElementById('theater-frame').src = `${getEmbed(v)}?autoplay=1&playsinline=1`;
       document.getElementById('theater-modal').classList.add('open');
+    }
+    function stepTheater(dir) {
+      const keys = Object.keys(store);
+      if (!keys.length) return;
+      let next = keys.indexOf(currentTheaterUid) + dir;
+      if (next < 0) next = keys.length - 1;
+      if (next >= keys.length) next = 0;
+      openTheater(keys[next]);
     }
     function closeTheater() {
       document.getElementById('theater-frame').src = '';
       document.getElementById('theater-modal').classList.remove('open');
+      currentTheaterUid = null;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!document.getElementById('theater-modal').classList.contains('open')) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') stepTheater(1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') stepTheater(-1);
+      if (e.key === 'Escape') closeTheater();
+    });
+    let touchStartY = 0;
+    const tCard = document.getElementById('theater-card');
+    if (tCard) {
+      tCard.addEventListener('touchstart', e => { touchStartY = e.changedTouches[0].screenY; }, { passive: true });
+      tCard.addEventListener('touchend', e => { const dy = touchStartY - e.changedTouches[0].screenY; if (Math.abs(dy) > 55) stepTheater(dy > 0 ? 1 : -1); }, { passive: true });
     }
 
     function openModal(uid) {
@@ -168,7 +230,7 @@
         ['1. VIBV Index Score', v.score_fmt || (v.score ? Number(v.score).toLocaleString() + ' pts' : '-')],
         ['2. Signal Tier', v.tier || '📈 High Velocity'],
         ['3. Exact Views / Votes', v.raw_views || v.views || '-'],
-        ['4. Velocity Speed', v.speed || '-'],
+        ['4. Avg Velocity (Since Upload)', v.speed || '-'],
         ['5. Hourly Acceleration', v.accel || '1.0x'],
         ['6. Breakout Boost', v.boost || '-'],
         ['7. Channel Subscribers', v.subs || '-'],
@@ -179,12 +241,18 @@
         ['12. Polarization (C/L)', v.polarization || '-'],
         ['13. Video Duration', v.duration || '-'],
         ['14. Stream Definition', v.hd || 'HD'],
-        ['15. Cross-Platform & Age', `${v.cross_platform || 'Single Platform'} • ${v.age || '-'}`]
+        ['15. Uploaded & Platform', `Uploaded ${v.age || '-'} (at scan) • ${v.cross_platform || 'Single Platform'}`]
       ];
       document.getElementById('m-grid').innerHTML = rows.map(r => `<div class="m-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
       document.getElementById('stats-modal').classList.add('open');
     }
     function closeModal() { document.getElementById('stats-modal').classList.remove('open'); }
+
+    function openCategory(catName) {
+      const clean = (catName || 'Breakout').replace(/^[^\w]+/, '').trim();
+      const target = clean.toLowerCase().includes('daily') ? 'Breakout' : (clean || 'Breakout');
+      window.location.href = 'category.html?cat=' + encodeURIComponent(target);
+    }
 
     function applyFilters() {
       const q = document.getElementById('search-input').value.toLowerCase().trim();
@@ -194,27 +262,26 @@
         if (!q) return true;
         return `${v.title || ''} ${v.channel || ''} ${v.source || ''} ${v.updated_date || ''} ${badge}`.toLowerCase().includes(q);
       });
-      document.getElementById('vault-list').innerHTML = filtered.slice(0, 200).map((v, i) => {
-        const uid = 'v-' + i;
+      document.getElementById('vault-grid').innerHTML = filtered.slice(0, 240).map((v, i) => {
+        const uid = 'v-' + i, wid = 'w-' + uid, emb = getEmbed(v);
         store[uid] = v;
         const tag = v.badge_label || v.category_name || v.cat_tag || '🏆 Winner';
-        return `<div class="v-row" onclick="openTheater('${uid}')">
-          <div class="v-thumb">
-            <img loading="lazy" src="${getThumb(v)}" alt="" />
-            <div class="play-ov">▶</div>
+        const tagEsc = tag.replace(/'/g, "\\'");
+        return `<div class="v-card">
+          <div class="thumb-wrap" id="${wid}" onclick="playInline('${wid}', '${emb}')">
+            <img loading="lazy" src="${getThumb(v)}" alt="${v.title || ''}" />
+            <span class="cat-pill" onclick="event.stopPropagation(); openCategory('${tagEsc}');">${tag}</span>
           </div>
-          <div class="v-info">
-            <div class="v-meta">
-              <span class="frosted-tag">${tag}</span>
-              <span>${v.updated_date || v.vault_date || ''}</span>
-              <span>• ${v.channel || ''}</span>
+          <div class="hover-panel">
+            <div class="circle-row">
+              <div class="c-btns">
+                <button class="c-btn play" title="Play Inline" onclick="event.stopPropagation(); playInline('${wid}', '${emb}')">▶</button>
+                <button class="c-btn" title="Watch in Theater Pop-up" onclick="event.stopPropagation(); openTheater('${uid}')">⛶</button>
+              </div>
+              <button class="c-btn" title="15-Signal Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button>
             </div>
-            <div class="v-title">${v.title || ''}</div>
-            <div class="v-stats">${v.views || '-'} • ${v.speed || '-'} • ${v.boost || '-'}</div>
-          </div>
-          <div class="v-actions">
-            <button class="c-btn play" title="Watch in Theater" onclick="event.stopPropagation(); openTheater('${uid}')">▶</button>
-            <button class="c-btn" title="15-Signal Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button>
+            <div class="v-title" title="${v.title || ''}">${v.title || ''}</div>
+            <div class="mini-line">${formatMiniStats(v)}</div>
           </div>
         </div>`;
       }).join('');
@@ -233,7 +300,7 @@
         seen.add(key);
         allItems.push(item);
       });
-      document.getElementById('vault-count').textContent = `${allItems.length.toLocaleString()} Videos Archived`;
+      document.getElementById('vault-count').textContent = `(${allItems.length.toLocaleString()} Videos)`;
       applyFilters();
     });
   </script>
