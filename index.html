@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VIBV — Viral Index: Best Video</title>
-  <link rel="stylesheet" href="https://jsdelivr.net" />
-  <script defer src="https://jsdelivr.net"></script>
-  <script defer src="https://jsdelivr.net" onload="renderMathInElement(document.body);"></script>
   <script>
     const l = document.createElement('link');
     l.rel = 'icon';
@@ -32,7 +29,7 @@
     .video-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 14px 40px rgba(0,0,0,0.8); }
     .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .hero-info { display: flex; flex-direction: column; gap: 14px; }
-    .top10-badge { background: rgba(229, 9, 20, 0.55); backdrop-filter: blur(4px); border: 1px solid rgba(229, 9, 20, 0.7); color: #fff; font-weight: 900; font-size: 0.72rem; padding: 3px 8px; border-radius: 3px; letter-spacing: 0.5px; }
+    .top10-badge { background: rgba(229, 9, 20, 0.52); backdrop-filter: blur(4px); border: 1px solid rgba(229, 9, 20, 0.7); color: #fff; font-weight: 900; font-size: 0.72rem; padding: 3px 8px; border-radius: 3px; letter-spacing: 0.5px; }
     .tier-pill { background: rgba(255,255,255,0.12); color: #e5e5e5; padding: 3px 10px; border-radius: 4px; font-size: 0.76rem; font-weight: 600; }
     .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
     .stat-box { background: #1f1f1f; padding: 10px 6px; border-radius: 6px; border: 1px solid #2d2d2d; }
@@ -61,9 +58,9 @@
     .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .thumb-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .ribbon { position: absolute; top: 0; right: 6px; background: rgba(229, 9, 20, 0.52); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.2); border-top: 0; color: #fff; font-size: 0.6rem; font-weight: 900; padding: 3px 6px; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; line-height: 1.05; text-align: center; }
-    .ribbon.hot { background: rgba(234, 88, 12, 0.55); }
-    .cat-pill { position: absolute; top: 8px; left: 8px; background: rgba(15, 15, 15, 0.68); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.22); color: #f5f5f5; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.3px; z-index: 4; transition: background 0.15s; text-decoration: none; }
+    .ribbon { position: absolute; top: 0; right: 6px; background: rgba(229, 9, 20, 0.5); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.2); border-top: 0; color: #fff; font-size: 0.6rem; font-weight: 900; padding: 3px 6px; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; line-height: 1.05; text-align: center; }
+    .ribbon.hot { background: rgba(234, 88, 12, 0.52); }
+    .cat-pill { position: absolute; top: 8px; left: 8px; background: rgba(15, 15, 15, 0.68); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.25); color: #f5f5f5; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.3px; z-index: 8; cursor: pointer; }
     .cat-pill:hover { background: rgba(255, 255, 255, 0.25); border-color: #fff; color: #fff; }
     .hover-panel { padding: 9px 10px; background: #181818; }
     .v-title { font-size: 0.82rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
@@ -84,11 +81,14 @@
     details.guide { background: #181818; border: 1px solid #262626; border-radius: 8px; padding: 14px 18px; }
     details.guide summary { cursor: pointer; font-weight: 700; color: #e5e5e5; font-size: 0.95rem; }
     details.guide p, details.guide li { color: #b3b3b3; font-size: 0.84rem; line-height: 1.55; }
-    .math-hero { background: #0d0d0d; border: 1px solid #2d2d2d; border-left: 3px solid rgba(229, 9, 20, 0.75); padding: 14px; border-radius: 6px; margin: 12px 0; overflow-x: auto; text-align: center; color: #fff; }
+    .math-hero { background: #0d0d0d; border: 1px solid #2d2d2d; border-left: 3px solid rgba(229, 9, 20, 0.75); padding: 14px; border-radius: 6px; margin: 12px 0; overflow-x: auto; font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-size: 1.05rem; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; }
+    .frac > span:first-child { border-bottom: 1px solid #fff; padding: 0 5px 2px; }
+    .frac > span:last-child { padding: 2px 5px 0; }
     .var-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 10px; }
     .var-table th { text-align: left; color: #fff; border-bottom: 1px solid #333; padding: 6px 8px; background: #121212; }
     .var-table td { border-bottom: 1px solid #222; padding: 6px 8px; color: #b3b3b3; vertical-align: top; }
-    .var-table td:first-child { color: #fff; font-weight: 700; white-space: nowrap; }
+    .var-table td:first-child { color: #fff; font-weight: 700; font-family: 'Cambria Math', Georgia, serif; white-space: nowrap; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
     .modal-card { background: #181818; border: 1px solid #404040; border-radius: 10px; max-width: 580px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
@@ -202,13 +202,13 @@
     <!-- Row 4: Endless 5,000-Video Doom-Scroll Feed -->
     <div class="lane" id="endless-sec" style="display:none;">
       <div class="lane-head">
-        <h2>♾️ Endless Viral Feed <span id="vault-total-lbl" style="font-size:0.78rem; color:#a3a3a3; font-weight:normal;">(Keep scrolling to binge)</span></h2>
+        <h2>♾️ Endless Viral Feed <span id="vault-total-lbl" style="font-size:0.78rem; color:#a3a3a3; font-weight:normal;">(Scroll to binge)</span></h2>
       </div>
       <div class="feed-grid" id="endless-grid"></div>
       <div id="scroll-sentinel" style="text-align:center; padding:24px; color:#737373; font-size:0.85rem;">Loading more viral videos...</div>
     </div>
 
-    <!-- Bottom Two-Column Split: Vault Preview + PhD KaTeX Whitepaper -->
+    <!-- Bottom Two-Column Split: Vault Preview + PhD Whitepaper -->
     <div class="bottom-grid">
       <div class="panel" id="archive-box" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
@@ -223,26 +223,30 @@
       <div>
         <details class="guide" open>
           <summary>∑ How VIBV Picks Winners — Stochastic Velocity Tensor &amp; Signal Proof</summary>
-          <p>VIBV models every candidate video \(\omega \in \Omega\) as a non-stationary point process on a behavioral engagement manifold, evaluating the <strong>15-Signal Stochastic Velocity Functional</strong> \(\mathcal{V}_{\text{VIBV}}(t)\):</p>
+          <p>VIBV models every candidate video <i>ω ∈ Ω</i> as a non-stationary point process on a behavioral engagement manifold, evaluating the <strong>15-Signal Stochastic Velocity Functional 𝒱<sub>VIBV</sub>(t)</strong>:</p>
           <div class="math-hero">
-            $$\mathcal{V}_{\text{VIBV}}(t) = \left[ \frac{V(t) + 20L(t) + 60C(t)}{\max(\Delta t, 1)^{\alpha}} \right] \cdot \kappa_{\text{accel}}(t) \cdot \left( \frac{V(t)}{\max(S^{\beta}, 10)} \right)^{\gamma} \cdot \left( 1 + \min\!\left(\frac{V(t)}{V_{\Sigma}}, \frac{1}{2}\right) \right) \cdot \Phi_{\text{react}} \cdot \Psi_{\text{social}}$$
+            <span>𝒱<sub>VIBV</sub>(t) =</span>
+            <span class="frac"><span>V(t) + 20L(t) + 60C(t)</span><span>max(Δt, 1)<sup>α</sup></span></span>
+            <span>· κ<sub>accel</sub>(t) ·</span>
+            <span class="frac"><span>V(t)</span><span>max(S<sup>β</sup>, 10)</span></span><sup>γ</sup>
+            <span>· (1 + min(<span class="frac"><span>V(t)</span><span>V<sub>Σ</sub></span></span>, ½)) · Φ<sub>react</sub> · Ψ<sub>social</sub></span>
           </div>
-          <p>Where the behavioral reaction operator \(\Phi_{\text{react}}\) and cross-platform synergy tensor \(\Psi_{\text{social}}\) expand into:</p>
+          <p>Where the behavioral reaction operator <strong>Φ<sub>react</sub></strong> expands into:</p>
           <div class="math-hero">
-            $$\Phi_{\text{react}} = \left(1 + \frac{L(t) + 4C(t)}{V(t)}\right)^{2} \!\left(1 + \min\!\left(\frac{C(t)}{L(t)}, \frac{1}{2}\right)\right) \!\operatorname{clamp}\!\left(\frac{\log_{10}(D_{\text{sec}})}{2}, 0.55, 1.35\right) \cdot \eta_{\text{HD}}$$
+            <span>Φ<sub>react</sub> = (1 + <span class="frac"><span>L(t) + 4C(t)</span><span>V(t)</span></span>)<sup>2</sup> · (1 + min(<span class="frac"><span>C(t)</span><span>L(t)</span></span>, ½)) · clamp(<span class="frac"><span>log<sub>10</sub>(D<sub>sec</sub>)</span><span>2</span></span>, 0.55, 1.35) · η<sub>HD</sub></span>
           </div>
           <table class="var-table">
             <thead>
               <tr><th>Symbol</th><th>Mathematical Definition</th><th>Live Data Plugged In (From ⌄ Stats Modal)</th></tr>
             </thead>
             <tbody>
-              <tr><td>\(V(t), L(t), C(t)\)</td><td>Cumulative views, likes, and comments at observation epoch \(t\)</td><td><code>Exact Views</code>, <code>Likes</code>, <code>Comments</code></td></tr>
-              <tr><td>\(\Delta t, \alpha\)</td><td>Elapsed hours since upload (\(\max(\Delta t, 1.0)\)) with temporal decay exponent \(\alpha = 1.25\)</td><td><code>Upload Age</code> (converted to hours)</td></tr>
-              <tr><td>\(\kappa_{\text{accel}}(t)\)</td><td>First-order velocity derivative \(\operatorname{clamp}(\dot{V}(t)/\dot{V}(t-\Delta\tau), 0.75, 1.60)\)</td><td><code>Hourly Acceleration</code> (e.g., <code>1.24x</code>)</td></tr>
-              <tr><td>\(S, \beta, \gamma\)</td><td>Channel subscriber baseline \(S\) with sub-linear scaling \(\beta = 0.72, \gamma = 0.28\)</td><td><code>Channel Subscribers</code></td></tr>
-              <tr><td>\(V_{\Sigma}\)</td><td>Cumulative lifetime views across the creator's entire catalog</td><td><code>Catalog View Share</code> (\(V(t)/V_{\Sigma}\))</td></tr>
-              <tr><td>\(D_{\text{sec}}, \eta_{\text{HD}}\)</td><td>Stream duration in seconds and resolution gate \(\eta_{\text{HD}} \in \{1.00, 1.08\}\)</td><td><code>Video Duration</code> &amp; <code>Stream Definition</code></td></tr>
-              <tr><td>\(\Psi_{\text{social}}\)</td><td>Cross-platform resonance \(1.50^{\mathbb{I}_{\text{YT}\cap\text{RD}}}(1 + 0.12(N_{\text{sub}}-1))(0.85 + 0.30r_{\uparrow})\)</td><td><code>Cross-Platform &amp; Age</code> (<code>1.50x Synergy</code>)</td></tr>
+              <tr><td>V(t), L(t), C(t)</td><td>Cumulative views, likes, and comments at epoch <i>t</i></td><td><code>Exact Views</code>, <code>Likes</code>, <code>Comments</code></td></tr>
+              <tr><td>Δt, α</td><td>Elapsed hours since upload with decay exponent <i>α = 1.25</i></td><td><code>Upload Age</code> (in hours)</td></tr>
+              <tr><td>κ<sub>accel</sub>(t)</td><td>First-order velocity derivative clamp(V̇(t)/V̇(t−Δτ), 0.75, 1.60)</td><td><code>Hourly Acceleration</code> (e.g. <code>1.24x</code>)</td></tr>
+              <tr><td>S, β, γ</td><td>Channel subscriber baseline <i>S</i> with scaling <i>β = 0.72, γ = 0.28</i></td><td><code>Channel Subscribers</code></td></tr>
+              <tr><td>V<sub>Σ</sub></td><td>Cumulative lifetime views across creator's entire catalog</td><td><code>Catalog View Share</code> (V(t)/V<sub>Σ</sub>)</td></tr>
+              <tr><td>D<sub>sec</sub>, η<sub>HD</sub></td><td>Duration in seconds and resolution gate <i>η<sub>HD</sub> ∈ {1.00, 1.08}</i></td><td><code>Video Duration</code> &amp; <code>Stream Definition</code></td></tr>
+              <tr><td>Ψ<sub>social</sub></td><td>Cross-platform resonance 1.50<sup>𝕀<sub>YT∩RD</sub></sup>(1 + 0.12(N<sub>sub</sub>−1))(0.85 + 0.30r<sub>↑</sub>)</td><td><code>Cross-Platform &amp; Age</code> (<code>1.50x Synergy</code>)</td></tr>
             </tbody>
           </table>
         </details>
@@ -288,15 +292,24 @@
     const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
     let latestData = null;
     const videoStore = {};
-
-    const ytScript = document.createElement('script');
-    ytScript.src = ['https://', 'www.youtube.', 'com/iframe_api'].join('');
-    document.head.appendChild(ytScript);
-
     const ytPlayers = {};
     const watchTimers = {};
+    let ytApiRequested = false;
+
+    function ensureYTApi(cb) {
+      if (window.YT && window.YT.Player) { cb(); return; }
+      if (!ytApiRequested) {
+        ytApiRequested = true;
+        const s = document.createElement('script');
+        s.src = ['https://', 'www.youtube.', 'com/iframe_api'].join('');
+        s.async = true;
+        document.head.appendChild(s);
+      }
+      setTimeout(() => ensureYTApi(cb), 300);
+    }
+
     function registerYTPlayer(iframeId, uid) {
-      if (window.YT && window.YT.Player) {
+      ensureYTApi(() => {
         ytPlayers[iframeId] = new YT.Player(iframeId, {
           events: {
             onStateChange: function(e) {
@@ -313,9 +326,7 @@
             }
           }
         });
-      } else {
-        setTimeout(() => registerYTPlayer(iframeId, uid), 300);
-      }
+      });
     }
 
     function scrollLane(id, px) {
@@ -399,12 +410,13 @@
       sBox.innerHTML = `<div class="vip-sponsor">
         <div>
           <span style="background:rgba(229,9,20,0.65); color:#fff; font-size:0.68rem; font-weight:900; padding:2px 6px; border-radius:3px; margin-right:6px;">VIP SPOT</span>
-          <strong>Own the VIBV Front Page Banner for 24 Hours (CA$10/day)</strong> —
+          <strong>Own the VIBV Front Page for 24 Hours (CA$10/day)</strong> —
           <span style="color:#d4d4d4;">Drop your brand, product, meme, or link right in front of thousands of viral hunters.</span>
         </div>
         <a href="${bookingUrl}" target="_blank" class="nf-btn-white" style="margin:0; padding:8px 16px; font-size:0.85rem;">🎟️ Claim Tomorrow's Spot (CA$10) →</a>
       </div>`;
     }
+
     function getVidId(v) { return (v && v.id) || (v && v.original_url && v.original_url.includes("v=") ? v.original_url.split("v=")[1].split("&")[0] : ""); }
     function getEmbed(v) { return (v && v.embed_url) || (getVidId(v) ? embBase + getVidId(v) : ""); }
     function getThumb(v) { return (v && v.thumbnail) || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
@@ -475,11 +487,14 @@
       return `<svg class="rank-svg" viewBox="0 0 70 130"><text x="35" y="112" text-anchor="middle" font-size="115" font-weight="900" font-family="Arial Black, Impact, sans-serif" fill="#141414" stroke="#595959" stroke-width="4">${n}</text></svg>`;
     }
 
+    function openCategory(catName) {
+      window.location.href = 'category.html?cat=' + encodeURIComponent(catName || 'Breakout');
+    }
     function buildCard(v, tag, ribbonMode, uid, rankNum) {
       videoStore[uid] = v;
       const wid = `wrap-${uid}`, emb = getEmbed(v);
-      const rawCat = encodeURIComponent(v.category_name || v.cat_tag || 'Breakout');
-      let badgeHtml = `<a class="cat-pill" href="category.html?cat=${rawCat}" title="Explore ${v.category_name || v.cat_tag || 'Category'} Hub" onclick="event.stopPropagation();">${tag}</a>`;
+      const catTarget = (v.category_name || v.cat_tag || 'Breakout').replace(/'/g, "\\'");
+      let badgeHtml = `<span class="cat-pill" title="Open ${v.category_name || v.cat_tag || 'Category'} Hub" onclick="event.stopPropagation(); openCategory('${catTarget}');">${tag}</span>`;
       if (ribbonMode === 'today') badgeHtml = '<div class="ribbon">TOP 10<br>TODAY</div>';
       if (ribbonMode === 'hot60') badgeHtml = '<div class="ribbon hot">HOT 10<br>60 MIN</div>';
       const cardHtml = `<div class="v-card">
@@ -538,11 +553,16 @@
       vaultCursor += batch.length;
     }
 
-    function initEndlessFeed(shownIds) {
-      fetch('vault.json?t=' + Date.now()).then(r => r.ok ? r.json() : []).then(list => {
-        if (!Array.isArray(list) || !list.length) return;
+    function initEndlessFeed(shownIds, fallbackPool) {
+      fetch('vault.json?t=' + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []).then(list => {
+        const combined = [...(Array.isArray(list) ? list : []), ...(fallbackPool || [])];
         const p = getPrefs();
-        const fresh = list.filter(v => v && v.id && !shownIds.has(v.id));
+        const seen = new Set(), fresh = [];
+        combined.forEach(v => {
+          if (!v || !v.id || seen.has(v.id) || shownIds.has(v.id)) return;
+          seen.add(v.id);
+          fresh.push(v);
+        });
         fresh.sort((a, b) => (scoreAffinity(b, p) + Math.random() * 2) - (scoreAffinity(a, p) + Math.random() * 2));
         vaultQueue = fresh;
         if (vaultQueue.length) {
@@ -552,7 +572,7 @@
           const obs = new IntersectionObserver(entries => { if (entries[0].isIntersecting) loadNextBatch(); }, { rootMargin: '400px' });
           obs.observe(document.getElementById('scroll-sentinel'));
         }
-      }).catch(() => {});
+      });
     }
 
     fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
@@ -560,10 +580,9 @@
       videoStore['main'] = d;
       document.getElementById('date').textContent = d.updated_date || '';
       document.getElementById('main-player').src = getEmbed(d) + '?playsinline=1&enablejsapi=1';
-      registerYTPlayer('main-player', 'main');
       document.getElementById('main-title').textContent = d.title || 'No title';
       document.getElementById('main-tier-wrap').innerHTML = `<span class="tier-pill">${d.tier || '⚡ Breakout Surge'}</span>`;
-      document.getElementById('main-actions').innerHTML = `<button class="nf-btn-white" onclick="ytPlayers['main-player'] && ytPlayers['main-player'].playVideo()">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
+      document.getElementById('main-actions').innerHTML = `<button class="nf-btn-white" onclick="document.getElementById('main-player').src='${getEmbed(d)}?autoplay=1&playsinline=1'">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
       document.getElementById('main-chan').textContent = d.channel || '-';
       document.getElementById('main-age').textContent = d.age || '-';
       document.getElementById('main-src').textContent = d.source || '-';
@@ -592,8 +611,7 @@
       }
       renderForYou(d);
       const shownIds = new Set([d.id, ...dList.map(x => x.id), ...hList.map(x => x.id), ...(d.categories || []).map(x => x.id)]);
-      initEndlessFeed(shownIds);
-      if (window.renderMathInElement) renderMathInElement(document.body);
+      initEndlessFeed(shownIds, [...(d.discovery_pool || []), ...(d.history || [])]);
     }).catch(err => {
       document.getElementById('main-title').textContent = 'Error loading data: ' + err.message;
     });
