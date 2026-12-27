@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 KEY = os.environ.get("YOUTUBE_API_KEY")
 TZ = ZoneInfo("America/New_York")
-SUBS = ["Unexpected", "PublicFreakout", "nextfuckinglevel", "ContagiousLaughter", "Damnthatsinteresting", "videos", "canada", "interestingasfuck"]
+SUBS = ["Unexpected", "PublicFreakout", "nextfuckinglevel", "ContagiousLaughter", "Damnthatsinteresting", "videos", "canada", "interestingasfuck", "funny", "gaming", "Music", "sports", "aww", "BeAmazed", "oddlysatisfying"]
 CATS = [("10", "Music", "🎵"), ("20", "Gaming", "🎮"), ("24", "Pop Culture", "🎬"), ("23", "Comedy", "😂"), ("17", "Sports", "⚽"), ("28", "Tech & Future", "🚀"), ("15", "Animals", "🐾"), ("22", "Creators", "🔥")]
 ALLOWED_COUNTRIES = {"", "US", "CA", "GB", "AU", "NZ"}
 FOREIGN_RE = re.compile(r"(netflix india|bollywood|tollywood|kollywood|mollywood|sandalwood|box office collection|\bhindi\b|\btamil\b|\btelugu\b|\bmalayalam\b|\bkannada\b|\bpunjabi\b|\bbhojpuri\b|\bmarathi\b|t-series|zee music|sony music india|yrf|saregama|set india|colors tv|ary digital|geo entertainment|hum tv|ndtv|aaj tak|manorama|asianet|sun tv|manju warrier|nithiin|nani)", re.I)
@@ -48,6 +48,13 @@ def fmt_num(n):
     if n >= 1_000:
         return f"{round(n / 1_000, 1)}K"
     return str(int(n))
+
+def fmt_age(hrs, mins):
+    if hrs < 1.5:
+        return f"{round(mins)}m ago"
+    if hrs < 48.0:
+        return f"{round(hrs, 1)}h ago"
+    return f"{round(hrs / 24.0, 1)}d ago"
 
 def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs=None, cat_label="Breakout"):
     out, now = [], datetime.datetime.now(datetime.timezone.utc)
@@ -130,7 +137,7 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
             "engagement": f"{round(((l + c) / max(v, 1)) * 100, 1)}%",
             "polarization": f"{round((c / max(l, 1)) * 100, 1)}%",
             "duration": f"{dur_sec // 60}:{dur_sec % 60:02d}", "hd": "HD (1080p+)" if is_hd else "SD",
-            "age": f"{round(mins)}m ago" if hrs < 1.5 else f"{round(hrs, 1)}h ago",
+            "age": fmt_age(hrs, mins),
             "score": sc, "score_fmt": f"{fmt_num(sc)} pts",
             "thumbnail": f"{THM}{vid}/mqdefault.jpg", "embed_url": f"{EMB}{vid}", "original_url": f"{WCH}{vid}"
         })
@@ -145,7 +152,7 @@ def yt_search_window(minutes, src_label, prev_speeds, min_views=5000, max_hrs=No
     items = get_json(f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&id={','.join(ids)}&key={KEY}").get("items", [])
     return parse_yt(items, get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items]), src_label, prev_speeds, True, min_views, max_hrs, "Breakout")
 
-def yt_trend(cid=None, cname="General", n=12, prev_speeds=None, use_15=False, min_views=5000, region="US"):
+def yt_trend(cid=None, cname="General", n=50, prev_speeds=None, use_15=False, min_views=5000, region="US"):
     if not KEY:
         return []
     url = f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&chart=mostPopular&regionCode={region}&maxResults={n}&key={KEY}" + (f"&videoCategoryId={cid}" if cid else "")
@@ -156,7 +163,7 @@ def yt_trend(cid=None, cname="General", n=12, prev_speeds=None, use_15=False, mi
 def reddit_vids(tf="day", prev_speeds=None):
     posts, now = {}, datetime.datetime.now(datetime.timezone.utc).timestamp()
     for s in SUBS:
-        for ch in get_json(f"{RED}/r/{s}/top.json?t={tf}&limit=10", {"User-Agent": "Mozilla/5.0 VIBV/1.0"}).get("data", {}).get("children", []):
+        for ch in get_json(f"{RED}/r/{s}/top.json?t={tf}&limit=25", {"User-Agent": "Mozilla/5.0 VIBV/1.0"}).get("data", {}).get("children", []):
             p = ch.get("data", {})
             u = p.get("url", "")
             if "youtube." in u or "youtu." in u:
@@ -174,22 +181,26 @@ def reddit_vids(tf="day", prev_speeds=None):
                             posts[vid].update({"up": up, "cm": cm, "ratio": ratio, "hrs": hrs, "permalink": p.get("permalink", "")})
     if not posts or not KEY:
         return []
-    items = get_json(f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&id={','.join(list(posts.keys())[:40])}&key={KEY}").get("items", [])
-    yt_parsed = {x["id"]: x for x in parse_yt(items, get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items]), "Reddit", prev_speeds or {}, True, 5000, 48, "Reddit Viral")}
     out = []
-    for vid, rp in posts.items():
-        if vid not in yt_parsed:
-            continue
-        base = dict(yt_parsed[vid])
-        spread_mult = 1.0 + (len(rp["subs"]) - 1) * 0.12
-        social_mult = (0.85 + 0.30 * rp["ratio"]) * spread_mult
-        r_vel = (((rp["up"] * 85) + (rp["cm"] * 250)) / (max(rp["hrs"], 1.0) ** 1.25)) * social_mult
-        base["score"] = round(max(base["score"], r_vel) * 1.25, 2)
-        base["score_fmt"] = f"{fmt_num(base['score'])} pts"
-        base["source"] = f"r/{'+'.join(rp['subs'][:2])} + YT"
-        base["cross_platform"] = f"Reddit ({len(rp['subs'])} sub{'s' if len(rp['subs']) > 1 else ''})"
-        base["original_url"] = f"{RED}{rp['permalink']}"
-        out.append(base)
+    vid_keys = list(posts.keys())[:100]
+    for idx in range(0, len(vid_keys), 50):
+        chunk = vid_keys[idx:idx + 50]
+        items = get_json(f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&id={','.join(chunk)}&key={KEY}").get("items", [])
+        yt_parsed = {x["id"]: x for x in parse_yt(items, get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items]), "Reddit", prev_speeds or {}, True, 5000, 48, "Reddit Viral")}
+        for vid in chunk:
+            if vid not in yt_parsed:
+                continue
+            rp = posts[vid]
+            base = dict(yt_parsed[vid])
+            spread_mult = 1.0 + (len(rp["subs"]) - 1) * 0.12
+            social_mult = (0.85 + 0.30 * rp["ratio"]) * spread_mult
+            r_vel = (((rp["up"] * 85) + (rp["cm"] * 250)) / (max(rp["hrs"], 1.0) ** 1.25)) * social_mult
+            base["score"] = round(max(base["score"], r_vel) * 1.25, 2)
+            base["score_fmt"] = f"{fmt_num(base['score'])} pts"
+            base["source"] = f"r/{'+'.join(rp['subs'][:2])} + YT"
+            base["cross_platform"] = f"Reddit ({len(rp['subs'])} sub{'s' if len(rp['subs']) > 1 else ''})"
+            base["original_url"] = f"{RED}{rp['permalink']}"
+            out.append(base)
     return out
 
 def dedup_merge(yt_list, red_list):
@@ -213,6 +224,8 @@ def is_clean_item(item):
         return False
     if re.search(r"[^\x00-\x7F\u2010-\u205F\u2600-\u27BF\U0001F000-\U0001FFFF]", txt):
         return False
+    if re.search(r"\b(official trailer|official teaser|teaser trailer|first look|motion poster|lyrical video|full video song)\b", item.get("title", ""), re.I):
+        return False
     return True
 
 def main():
@@ -227,7 +240,7 @@ def main():
             pass
 
     h60 = dedup_merge(yt_search_window(90, "YouTube (60m)", prev_speeds, 400, 2.0), reddit_vids("hour", prev_speeds))
-    yt_24 = yt_search_window(1440, "YouTube Breakout", prev_speeds, 5000, 36) + yt_trend(None, "Trending US", 40, prev_speeds, True, 5000, "US") + yt_trend(None, "Trending CA", 40, prev_speeds, True, 5000, "CA")
+    yt_24 = yt_search_window(1440, "YouTube Breakout", prev_speeds, 5000, 36) + yt_trend(None, "Trending US", 50, prev_speeds, True, 5000, "US") + yt_trend(None, "Trending CA", 50, prev_speeds, True, 5000, "CA")
     promoted_h60 = [x for x in h60 if int(x["raw_views"].replace(",", "").split()[0]) >= 5000]
     cands = dedup_merge(yt_24 + promoted_h60, reddit_vids("day", prev_speeds))
     if not cands:
@@ -236,7 +249,7 @@ def main():
     now = datetime.datetime.now(TZ)
     today, tstr = now.strftime("%B %d, %Y"), now.strftime("%I:%M %p %Z")
     hist, seen = [], set()
-    keep_keys = ["updated_date", "badge_label", "cat_tag", "sub_tag", "tier", "title", "channel", "subs", "cat_share", "cross_platform", "views", "raw_views", "speed", "accel", "boost", "likes", "comments", "engagement", "polarization", "duration", "hd", "age", "score", "score_fmt", "source", "thumbnail", "embed_url", "original_url"]
+    keep_keys = ["id", "updated_date", "badge_label", "cat_tag", "sub_tag", "tier", "title", "channel", "subs", "cat_share", "cross_platform", "views", "raw_views", "speed", "accel", "boost", "raw_boost", "likes", "comments", "engagement", "polarization", "duration", "hd", "age", "score", "score_fmt", "source", "thumbnail", "embed_url", "original_url"]
 
     od = old.get("updated_date", "")
     if od and od != today:
@@ -270,7 +283,9 @@ def main():
     used_ids = h60_ids | {x["id"] for x in daily_unique}
     cats, all_cat_pool = [], []
     for cid, cname, cicon in CATS:
-        raw_cv = yt_trend(cid, cname, 20, prev_speeds, True, 5000, "US")
+        raw_us = yt_trend(cid, cname, 50, prev_speeds, True, 5000, "US")
+        raw_ca = yt_trend(cid, cname, 50, prev_speeds, True, 5000, "CA")
+        raw_cv = dedup_merge(raw_us + raw_ca, [])
         all_cat_pool.extend(raw_cv)
         cv = [v for v in raw_cv if v["id"] not in used_ids]
         if cv:
@@ -279,7 +294,7 @@ def main():
             tc.update({"category_name": cname, "category_icon": cicon, "cat_tag": cname, "updated_date": f"Top {cname} • {today}"})
             cats.append(tc)
 
-    extra_pool = [x for x in (cands + h60 + all_cat_pool) if x["id"] not in used_ids][:60]
+    extra_pool = [x for x in (cands + h60 + all_cat_pool) if x["id"] not in used_ids][:80]
     w.update({"updated_date": today, "last_checked": tstr, "daily_top10": daily_unique, "hot_60m_top10": h60_top, "categories": cats, "discovery_pool": extra_pool, "history": hist})
     json.dump(w, open("winner.json", "w", encoding="utf-8"), indent=2)
 
