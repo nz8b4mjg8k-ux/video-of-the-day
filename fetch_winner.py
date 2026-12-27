@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 KEY = os.environ.get("YOUTUBE_API_KEY")
 TZ = ZoneInfo("America/New_York")
-SUBS = ["Unexpected", "PublicFreakout", "nextfuckinglevel", "ContagiousLaughter", "Damnthatsinteresting", "videos"]
+SUBS = ["Unexpected", "PublicFreakout", "nextfuckinglevel", "ContagiousLaughter", "Damnthatsinteresting", "videos", "canada", "interestingasfuck"]
 CATS = [("10", "Music", "🎵"), ("20", "Gaming", "🎮"), ("24", "Pop Culture", "🎬"), ("23", "Comedy", "😂"), ("17", "Sports", "⚽"), ("28", "Tech & Future", "🚀"), ("15", "Animals", "🐾"), ("22", "Creators", "🔥")]
 
 YT_VID = "".join(["https://", "www.googleapis.", "com/youtube/v3/videos"])
@@ -79,9 +79,9 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
 
         if re.search(r"\b(official trailer|official teaser|teaser trailer|first look|motion poster|lyrical video|full video song)\b", title, re.I) and sub < 5_000_000:
             continue
-        if min_views >= 5000 and dur_sec < 45:
+        if min_views >= 5000 and dur_sec < 30:
             continue
-        if min_views >= 5000 and (v / max(sub, 1)) < 0.25:
+        if min_views >= 5000 and (v / max(sub, 1)) < 0.08:
             continue
 
         is_hd = cd.get("definition", "hd") == "hd"
@@ -130,13 +130,13 @@ def yt_search_window(minutes, src_label, prev_speeds, min_views=5000, max_hrs=No
     items = get_json(f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&id={','.join(ids)}&key={KEY}").get("items", [])
     return parse_yt(items, get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items]), src_label, prev_speeds, True, min_views, max_hrs, "Breakout")
 
-def yt_trend(cid=None, cname="General", n=12, prev_speeds=None, use_15=False, min_views=5000):
+def yt_trend(cid=None, cname="General", n=12, prev_speeds=None, use_15=False, min_views=5000, region="US"):
     if not KEY:
         return []
-    url = f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&chart=mostPopular&regionCode=US&maxResults={n}&key={KEY}" + (f"&videoCategoryId={cid}" if cid else "")
+    url = f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&chart=mostPopular&regionCode={region}&maxResults={n}&key={KEY}" + (f"&videoCategoryId={cid}" if cid else "")
     items = get_json(url).get("items", [])
     cmap = get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items]) if use_15 else {}
-    return parse_yt(items, cmap, "YouTube", prev_speeds or {}, use_15, min_views, None, cname)
+    return parse_yt(items, cmap, f"YouTube ({region})", prev_speeds or {}, use_15, min_views, None, cname)
 
 def reddit_vids(tf="day", prev_speeds=None):
     posts, now = {}, datetime.datetime.now(datetime.timezone.utc).timestamp()
@@ -203,8 +203,8 @@ def main():
         except Exception:
             pass
 
-    h60 = dedup_merge(yt_search_window(90, "YouTube (60m)", prev_speeds, 500, 1.5), reddit_vids("hour", prev_speeds))
-    yt_24 = yt_search_window(1440, "YouTube Breakout", prev_speeds, 5000, 36) or yt_trend(None, "Breakout", 25, prev_speeds, True, 5000)
+    h60 = dedup_merge(yt_search_window(90, "YouTube (60m)", prev_speeds, 400, 2.0), reddit_vids("hour", prev_speeds))
+    yt_24 = yt_search_window(1440, "YouTube Breakout", prev_speeds, 5000, 36) + yt_trend(None, "Trending US", 40, prev_speeds, True, 5000, "US") + yt_trend(None, "Trending CA", 40, prev_speeds, True, 5000, "CA")
     promoted_h60 = [x for x in h60 if int(x["raw_views"].replace(",", "").split()[0]) >= 5000]
     cands = dedup_merge(yt_24 + promoted_h60, reddit_vids("day", prev_speeds))
     if not cands:
@@ -247,7 +247,7 @@ def main():
     used_ids = h60_ids | {x["id"] for x in daily_unique}
     cats = []
     for cid, cname, cicon in CATS:
-        cv = [v for v in yt_trend(cid, cname, 12, prev_speeds, False, 5000) if v["id"] not in used_ids]
+        cv = [v for v in yt_trend(cid, cname, 12, prev_speeds, False, 5000, "US") if v["id"] not in used_ids]
         if cv:
             tc = max(cv, key=lambda x: x["score"])
             used_ids.add(tc["id"])
