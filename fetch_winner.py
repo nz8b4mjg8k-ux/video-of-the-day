@@ -207,7 +207,7 @@ def main():
         except Exception:
             pass
 
-       h60 = dedup_merge(yt_search_window(90, "YouTube (60m)", prev_speeds, 500, 1.5), reddit_vids("hour", prev_speeds))
+    h60 = dedup_merge(yt_search_window(90, "YouTube (60m)", prev_speeds, 500, 1.5), reddit_vids("hour", prev_speeds))
 
     yt_24 = yt_search_window(1440, "YouTube Breakout", prev_speeds, 5000, 36) or yt_trend(None, "Breakout", 25, prev_speeds, True, 5000)
     promoted_h60 = [x for x in h60 if int(x["raw_views"].replace(",", "").split()[0]) >= 5000]
