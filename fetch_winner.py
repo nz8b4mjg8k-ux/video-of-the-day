@@ -127,11 +127,12 @@ def yt_search_window(minutes, src_label, prev_speeds, min_views=5000, max_hrs=No
     if not KEY:
         return []
     ago = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    ids = [i["id"]["videoId"] for i in get_json(f"{YT_SCH}?part=id&type=video&videoEmbeddable=true&order=viewCount&publishedAfter={ago}&regionCode=US&relevanceLanguage=en&maxResults=30&key={KEY}").get("items", []) if "videoId" in i.get("id", {})]
+    ids = [i["id"]["videoId"] for i in get_json(f"{YT_SCH}?part=id&type=video&videoEmbeddable=true&order=viewCount&publishedAfter={ago}&regionCode=US&relevanceLanguage=en&maxResults=50&key={KEY}").get("items", []) if "videoId" in i.get("id", {})]
     if not ids:
         return []
     items = get_json(f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&id={','.join(ids)}&key={KEY}").get("items", [])
     return parse_yt(items, get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items]), src_label, prev_speeds, True, min_views, max_hrs, "Breakout")
+
 
 def yt_trend(cid=None, cname="General", n=12, prev_speeds=None, use_15=False, min_views=5000):
     if not KEY:
@@ -206,7 +207,8 @@ def main():
         except Exception:
             pass
 
-    h60 = dedup_merge(yt_search_window(60, "YouTube (60m)", prev_speeds, 1500, 1.5), reddit_vids("hour", prev_speeds))
+       h60 = dedup_merge(yt_search_window(90, "YouTube (60m)", prev_speeds, 500, 1.5), reddit_vids("hour", prev_speeds))
+
     yt_24 = yt_search_window(1440, "YouTube Breakout", prev_speeds, 5000, 36) or yt_trend(None, "Breakout", 25, prev_speeds, True, 5000)
     promoted_h60 = [x for x in h60 if int(x["raw_views"].replace(",", "").split()[0]) >= 5000]
     cands = dedup_merge(yt_24 + promoted_h60, reddit_vids("day", prev_speeds))
