@@ -575,45 +575,52 @@
       });
     }
 
-    fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
-      latestData = d;
+        fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
+      latestData = d || {};
       videoStore['main'] = d;
-      document.getElementById('date').textContent = d.updated_date || '';
-      document.getElementById('main-player').src = getEmbed(d) + '?playsinline=1&enablejsapi=1';
-      document.getElementById('main-title').textContent = d.title || 'No title';
-      document.getElementById('main-tier-wrap').innerHTML = `<span class="tier-pill">${d.tier || '⚡ Breakout Surge'}</span>`;
-      document.getElementById('main-actions').innerHTML = `<button class="nf-btn-white" onclick="document.getElementById('main-player').src='${getEmbed(d)}?autoplay=1&playsinline=1'">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
-      document.getElementById('main-chan').textContent = d.channel || '-';
-      document.getElementById('main-age').textContent = d.age || '-';
-      document.getElementById('main-src').textContent = d.source || '-';
-      document.getElementById('main-orig').href = d.original_url || '#';
-      document.getElementById('main-views').textContent = d.views || '-';
-      document.getElementById('main-speed').textContent = d.speed || '-';
-      document.getElementById('main-boost').textContent = d.boost || '-';
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('date', d.updated_date || '');
+      const mp = document.getElementById('main-player');
+      if (mp) mp.src = getEmbed(d) + '?playsinline=1&enablejsapi=1';
+      setTxt('main-title', d.title || 'No title');
+      const tw = document.getElementById('main-tier-wrap');
+      if (tw) tw.innerHTML = `<span class="tier-pill">${d.tier || '⚡ Breakout Surge'}</span>`;
+      const ma = document.getElementById('main-actions');
+      if (ma) ma.innerHTML = `<button class="nf-btn-white" onclick="document.getElementById('main-player').src='${getEmbed(d)}?autoplay=1&playsinline=1'">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
+      setTxt('main-chan', d.channel || '-');
+      setTxt('main-age', d.age || '-');
+      setTxt('main-src', d.source || '-');
+      const mo = document.getElementById('main-orig');
+      if (mo) mo.href = d.original_url || '#';
+      setTxt('main-views', d.views || '-');
+      setTxt('main-speed', d.speed || '-');
+      setTxt('main-boost', d.boost || '-');
 
-      const dList = d.daily_top10 || d.daily_top3 || [];
+      const dList = Array.isArray(d.daily_top10) ? d.daily_top10 : (Array.isArray(d.daily_top3) ? d.daily_top3 : []);
       if (dList.length) {
         document.getElementById('daily-race-sec').style.display = 'block';
         document.getElementById('daily-race-grid').innerHTML = dList.map((v, i) => buildCard(v, `#${i + 1} Today`, 'today', 'day-' + i, i + 1)).join('');
       }
-      const hList = d.hot_60m_top10 || d.hot_60m_top3 || [];
+      const hList = Array.isArray(d.hot_60m_top10) ? d.hot_60m_top10 : (Array.isArray(d.hot_60m_top3) ? d.hot_60m_top3 : []);
       if (hList.length) {
         document.getElementById('hot60-sec').style.display = 'block';
         document.getElementById('hot60-grid').innerHTML = hList.map((v, i) => buildCard(v, `#${i + 1} (60m)`, 'hot60', 'h60-' + i, i + 1)).join('');
       }
-      if (d.categories && d.categories.length) {
+      const cList = Array.isArray(d.categories) ? d.categories : [];
+      if (cList.length) {
         document.getElementById('cat-sec').style.display = 'block';
-        document.getElementById('cat-grid').innerHTML = d.categories.map((v, i) => buildCard(v, `${v.category_icon || '🏆'} ${v.category_name || ''}`, null, 'cat-' + i, null)).join('');
+        document.getElementById('cat-grid').innerHTML = cList.map((v, i) => buildCard(v, `${v.category_icon || '🏆'} ${v.category_name || ''}`, null, 'cat-' + i, null)).join('');
       }
-      if (d.history && d.history.length) {
+      if (Array.isArray(d.history) && d.history.length) {
         document.getElementById('archive-box').style.display = 'block';
         filterArchive();
       }
       renderForYou(d);
-      const shownIds = new Set([d.id, ...dList.map(x => x.id), ...hList.map(x => x.id), ...(d.categories || []).map(x => x.id)]);
+      const shownIds = new Set([d.id, ...dList.map(x => x && x.id), ...hList.map(x => x && x.id), ...cList.map(x => x && x.id)]);
       initEndlessFeed(shownIds, [...(d.discovery_pool || []), ...(d.history || [])]);
     }).catch(err => {
-      document.getElementById('main-title').textContent = 'Error loading data: ' + err.message;
+      console.error(err);
+      initEndlessFeed(new Set(), []);
     });
   </script>
 </body>
