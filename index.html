@@ -59,8 +59,8 @@
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .thumb-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .ribbon { position: absolute; top: 0; right: 6px; background: #e50914; color: #fff; font-size: 0.62rem; font-weight: 900; padding: 3px 5px; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; line-height: 1.05; text-align: center; }
-    .cat-pill { position: absolute; top: 8px; left: 8px; background: linear-gradient(135deg, #e50914 0%, #b20710 100%); color: #fff; font-size: 0.76rem; font-weight: 900; padding: 4px 9px; border-radius: 4px; box-shadow: 0 3px 10px rgba(0,0,0,0.85); letter-spacing: 0.3px; text-transform: uppercase; }
-
+    .cat-pill { position: absolute; top: 8px; left: 8px; background: rgba(15, 15, 15, 0.72); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.22); color: #f5f5f5; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.3px; z-index: 4; transition: background 0.15s; }
+    .cat-pill:hover { background: rgba(229, 9, 20, 0.88); border-color: #e50914; color: #fff; }
     .hover-panel { padding: 9px 10px; background: #181818; }
     .v-title { font-size: 0.82rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
     .circle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -284,6 +284,7 @@
       const el = document.getElementById(id);
       if (el) el.scrollBy({ left: px, behavior: 'smooth' });
     }
+
     function getPrefs() {
       try { return JSON.parse(localStorage.getItem('vibv_prefs') || '{"tags":{},"words":{},"watched":[]}'); }
       catch (e) { return { tags: {}, words: {}, watched: [] }; }
@@ -322,18 +323,17 @@
       document.getElementById('theater-frame').src = '';
       document.getElementById('theater-modal').classList.remove('open');
     }
-
-      function renderForYou(d) {
+    function renderForYou(d) {
       const p = getPrefs();
       if (Object.keys(p.tags).length === 0) return;
-      const pool = [...(d.discovery_pool || []), ...(d.history || []), ...(d.daily_top10 || []), ...(d.hot_60m_top10 || []), ...(d.categories || [])];
+      const pool = [...(d.discovery_pool || []), ...(d.history || [])];
       const shownIds = new Set([d.id, ...(d.daily_top10 || []).map(x => x.id), ...(d.hot_60m_top10 || []).map(x => x.id), ...(d.categories || []).map(x => x.id)]);
       const seen = new Set();
       const scored = [];
       pool.forEach(v => {
-        if (!v || !v.id || seen.has(v.id)) return;
+        if (!v || !v.id || seen.has(v.id) || shownIds.has(v.id)) return;
         seen.add(v.id);
-        let affinity = (p.tags[v.cat_tag || v.category_name || v.source || 'General'] || 0) + (shownIds.has(v.id) ? -6 : 4);
+        let affinity = (p.tags[v.cat_tag || v.category_name || v.source || 'General'] || 0) + 2;
         (v.title || '').toLowerCase().split(/\W+/).forEach(w => { if (p.words[w]) affinity += p.words[w]; });
         if (p.watched.includes(v.id)) affinity -= 5;
         scored.push({ v, affinity });
@@ -346,7 +346,6 @@
         ).join('');
       }
     }
-
 
     const sBox = document.getElementById('sponsor-container');
     if (sBox) {
@@ -427,17 +426,17 @@
     }
 
     function rankSvg(n) {
-      const stroke = n === 1 ? '#e50914' : (n === 2 ? '#f59e0b' : (n === 3 ? '#38bdf8' : '#595959'));
-      return `<svg class="rank-svg" viewBox="0 0 70 130"><text x="35" y="112" text-anchor="middle" font-size="115" font-weight="900" font-family="Arial Black, Impact, sans-serif" fill="#141414" stroke="${stroke}" stroke-width="4">${n}</text></svg>`;
+      return `<svg class="rank-svg" viewBox="0 0 70 130"><text x="35" y="112" text-anchor="middle" font-size="115" font-weight="900" font-family="Arial Black, Impact, sans-serif" fill="#141414" stroke="#595959" stroke-width="4">${n}</text></svg>`;
     }
 
     function buildCard(v, tag, isTop10, uid, rankNum) {
       videoStore[uid] = v;
       const wid = `wrap-${uid}`, emb = getEmbed(v);
+      const pill = isTop10 ? '<div class="ribbon">TOP<br>10</div>' : `<span class="cat-pill" title="Jump to Category Row" onclick="event.stopPropagation(); document.getElementById('cat-sec').scrollIntoView({behavior:'smooth'});">${tag}</span>`;
       const cardHtml = `<div class="v-card">
         <div class="thumb-wrap" id="${wid}" onclick="playInline('${wid}', '${emb}', '${uid}')">
           <img loading="lazy" src="${getThumb(v)}" alt="${v.title || ''}" />
-          ${isTop10 ? '<div class="ribbon">TOP<br>10</div>' : `<span class="cat-pill">${tag}</span>`}
+          ${pill}
         </div>
         <div class="hover-panel">
           <div class="circle-row">
@@ -461,32 +460,14 @@
         const uid = `arch-${i}`, wid = `wrap-${uid}`, emb = getEmbed(v);
         videoStore[uid] = v;
         const tag = v.badge_label || '🏆 Daily #1';
-        return `<div class="arch-item">
-          <div class="arch-top" onclick="playArchiveInline('${wid}', '${emb}', '${uid}')">
-            <div id="${wid}" style="position:relative; width:120px; min-width:120px; aspect-ratio:16/9; border-radius:4px; overflow:hidden; background:#000; transition:width 0.2s;">
-              <img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title || ''}" />
-            </div>
-            <div style="flex:1; min-width:180px;">
-              <div style="font-size:0.74rem; color:#a3a3a3;">
-                <span style="background:#e50914; color:#fff; padding:1px 6px; border-radius:3px; font-weight:bold; margin-right:5px;">${tag}</span>
-                ${v.updated_date || ''}
-              </div>
-              <div style="color:#fff; font-weight:bold; font-size:0.88rem; margin:3px 0;">${v.title || ''}</div>
-            </div>
-            <button class="c-btn" title="15-Signal Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button>
-          </div>
-        </div>`;
+        return `<div class="arch-item"><div class="arch-top" onclick="playArchiveInline('${wid}', '${emb}', '${uid}')"><div id="${wid}" style="position:relative; width:120px; min-width:120px; aspect-ratio:16/9; border-radius:4px; overflow:hidden; background:#000; transition:width 0.2s;"><img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title || ''}" /></div><div style="flex:1; min-width:180px;"><div style="font-size:0.74rem; color:#a3a3a3;"><span style="background:#e50914; color:#fff; padding:1px 6px; border-radius:3px; font-weight:bold; margin-right:5px;">${tag}</span>${v.updated_date || ''}</div><div style="color:#fff; font-weight:bold; font-size:0.88rem; margin:3px 0;">${v.title || ''}</div></div><button class="c-btn" title="15-Signal Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button></div></div>`;
       }).join('');
     }
 
     function filterArchive() {
       if (!latestData || !latestData.history) return;
       const q = document.getElementById('archive-search').value.toLowerCase().trim();
-      const matches = q ? latestData.history.filter(i =>
-        (i.title || "").toLowerCase().includes(q) || (i.channel || "").toLowerCase().includes(q) ||
-        (i.source || "").toLowerCase().includes(q) || (i.updated_date || "").toLowerCase().includes(q) ||
-        (i.badge_label || "").toLowerCase().includes(q)
-      ) : latestData.history;
+      const matches = q ? latestData.history.filter(i => (i.title || "").toLowerCase().includes(q) || (i.channel || "").toLowerCase().includes(q) || (i.source || "").toLowerCase().includes(q) || (i.updated_date || "").toLowerCase().includes(q) || (i.badge_label || "").toLowerCase().includes(q)) : latestData.history;
       renderArchive(matches.slice(0, 6));
       document.getElementById('archive-more-btn').innerHTML = `<a href="archive.html" class="nf-btn-white" style="margin-top:8px;">Open Full Viral Vault (${latestData.history.length} Saved) →</a>`;
     }
