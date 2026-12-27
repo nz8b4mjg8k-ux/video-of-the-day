@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 KEY = os.environ.get("YOUTUBE_API_KEY")
 TZ = ZoneInfo("America/New_York")
 SUBS = ["Unexpected", "PublicFreakout", "nextfuckinglevel", "ContagiousLaughter", "Damnthatsinteresting", "videos"]
-CATS = [("10", "Music", "🎵"), ("20", "Gaming", "🎮"), ("24", "Entertainment", "🎬"), ("23", "Comedy", "😂"), ("17", "Sports", "⚽"), ("28", "Tech & Science", "💻"), ("15", "Pets & Animals", "🐾"), ("22", "People & Blogs", "🔥")]
+CATS = [("10", "Music", "🎵"), ("20", "Gaming", "🎮"), ("24", "Pop Culture", "🎬"), ("23", "Comedy", "😂"), ("17", "Sports", "⚽"), ("28", "Tech & Future", "🚀"), ("15", "Animals", "🐾"), ("22", "Creators", "🔥")]
 
 YT_VID = "".join(["https://", "www.googleapis.", "com/youtube/v3/videos"])
 YT_SCH = "".join(["https://", "www.googleapis.", "com/youtube/v3/search"])
@@ -58,9 +58,7 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
         if re.search(r"\b(el|la|los|las|del|con|por|para|una|como|que|mais|nao|avec|dans|pour|und|der|die|das|kaise|mein|kya|hai|aur)\b", title, re.I):
             continue
         v, l, c = int(st.get("viewCount", 0)), int(st.get("likeCount", 0)), int(st.get("commentCount", 0))
-        if v < min_views:
-            continue
-        if (c / max(v, 1)) < 0.0005:
+        if v < min_views or (c / max(v, 1)) < 0.0005:
             continue
         blob = f"{title} {sn.get('description', '')[:400]}".lower()
         if re.search(r"(#ai\b|#aigenerated|#aishorts|#aiart|#sora|#kling|#runway|#midjourney|#ghibli|#ghibili|ai drama|ai soap|ai short film|ai story|ai movie|veo\s*[23]|hailuo)", blob):
@@ -69,7 +67,6 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
             continue
         if re.search(r"(netflix india|bollywood|tollywood|kollywood|box office collection|\bhindi\b|\btamil\b|\btelugu\b|\bmalayalam\b|\bkannada\b|\bpunjabi\b|\bbhojpuri\b|\bmarathi\b)", f"{blob} {sn.get('channelTitle', '').lower()}"):
             continue
-       
 
         pub = datetime.datetime.fromisoformat(sn.get("publishedAt", "").replace("Z", "+00:00"))
         hrs = max((now - pub).total_seconds() / 3600.0, 0.15)
@@ -80,13 +77,14 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
         sub, tot_v = cinfo["subs"], cinfo["tot_views"]
         dur_sec = max(parse_dur(cd.get("duration", "PT1M")), 5)
 
+        if re.search(r"\b(official trailer|official teaser|teaser trailer|first look|motion poster|lyrical video|full video song)\b", title, re.I) and sub < 5_000_000:
+            continue
         if min_views >= 5000 and dur_sec < 45:
             continue
         if min_views >= 5000 and (v / max(sub, 1)) < 0.25:
             continue
-            
-        is_hd = cd.get("definition", "hd") == "hd"
 
+        is_hd = cd.get("definition", "hd") == "hd"
         speed_hr = round(v / max(hrs, 0.25))
         prev_sp = prev_speeds.get(it["id"], 0)
         accel = min(max(speed_hr / prev_sp, 0.75), 1.60) if prev_sp > 0 else 1.0
@@ -122,7 +120,6 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
             "thumbnail": f"{THM}{vid}/mqdefault.jpg", "embed_url": f"{EMB}{vid}", "original_url": f"{WCH}{vid}"
         })
     return out
-
 def yt_search_window(minutes, src_label, prev_speeds, min_views=5000, max_hrs=None):
     if not KEY:
         return []
@@ -132,7 +129,6 @@ def yt_search_window(minutes, src_label, prev_speeds, min_views=5000, max_hrs=No
         return []
     items = get_json(f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&id={','.join(ids)}&key={KEY}").get("items", [])
     return parse_yt(items, get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items]), src_label, prev_speeds, True, min_views, max_hrs, "Breakout")
-
 
 def yt_trend(cid=None, cname="General", n=12, prev_speeds=None, use_15=False, min_views=5000):
     if not KEY:
@@ -201,14 +197,13 @@ def main():
     if os.path.exists("winner.json"):
         try:
             old = json.load(open("winner.json", "r", encoding="utf-8"))
-            for item in [old] + old.get("daily_top10", old.get("daily_top3", [])) + old.get("hot_60m_top10", old.get("hot_60m_top3", [])) + old.get("categories", []):
+            for item in [old] + old.get("daily_top10", []) + old.get("hot_60m_top10", []) + old.get("categories", []):
                 if item.get("id") and item.get("raw_speed"):
                     prev_speeds[item["id"]] = item["raw_speed"]
         except Exception:
             pass
 
     h60 = dedup_merge(yt_search_window(90, "YouTube (60m)", prev_speeds, 500, 1.5), reddit_vids("hour", prev_speeds))
-
     yt_24 = yt_search_window(1440, "YouTube Breakout", prev_speeds, 5000, 36) or yt_trend(None, "Breakout", 25, prev_speeds, True, 5000)
     promoted_h60 = [x for x in h60 if int(x["raw_views"].replace(",", "").split()[0]) >= 5000]
     cands = dedup_merge(yt_24 + promoted_h60, reddit_vids("day", prev_speeds))
@@ -242,10 +237,14 @@ def main():
             hist.append(h)
             seen.add((hd, hlbl))
 
-    w = dict(cands[0])
-    w.update({"updated_date": today, "last_checked": tstr, "daily_top10": cands[:10], "daily_top3": cands[:3], "hot_60m_top10": h60[:10], "hot_60m_top3": h60[:3], "history": hist})
+    h60_top = h60[:10]
+    h60_ids = {x["id"] for x in h60_top}
+    daily_unique = [x for x in cands if x["id"] not in h60_ids][:10]
+    if not daily_unique:
+        daily_unique = cands[:10]
 
-    used_ids = {x["id"] for x in cands[:10]}
+    w = dict(daily_unique[0])
+    used_ids = h60_ids | {x["id"] for x in daily_unique}
     cats = []
     for cid, cname, cicon in CATS:
         cv = [v for v in yt_trend(cid, cname, 12, prev_speeds, False, 5000) if v["id"] not in used_ids]
@@ -254,7 +253,9 @@ def main():
             used_ids.add(tc["id"])
             tc.update({"category_name": cname, "category_icon": cicon, "cat_tag": cname, "updated_date": f"Top {cname} • {today}"})
             cats.append(tc)
-    w["categories"] = cats
+
+    extra_pool = [x for x in (cands + h60) if x["id"] not in used_ids][:40]
+    w.update({"updated_date": today, "last_checked": tstr, "daily_top10": daily_unique, "hot_60m_top10": h60_top, "categories": cats, "discovery_pool": extra_pool, "history": hist})
     json.dump(w, open("winner.json", "w", encoding="utf-8"), indent=2)
 
 if __name__ == "__main__":
