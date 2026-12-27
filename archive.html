@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VIBV — Full Viral Vault & Archive</title>
+  <title>VIBV — Full Viral Vault</title>
   <script>
     const l = document.createElement('link');
     l.rel = 'icon';
@@ -12,55 +12,101 @@
   </script>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .container { max-width: 900px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 22px; }
-    h1 { margin: 8px 0 4px; font-size: 1.85rem; }
-    .back-btn { display: inline-block; color: #38bdf8; text-decoration: none; font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; }
-    .card { background: #1e293b; padding: 18px; border-radius: 12px; border: 1px solid #334155; }
-    .search-input { width: 100%; background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 11px 14px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 12px; }
-    .search-input:focus { outline: none; border-color: #38bdf8; }
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .pill { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
-    .pill.active, .pill:hover { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
-    .arch-item { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #1e293b; margin-bottom: 10px; }
-    .arch-top { display: flex; gap: 12px; align-items: center; cursor: pointer; flex-wrap: wrap; }
-    .arch-thumb { width: 130px; min-width: 130px; aspect-ratio: 16/9; border-radius: 6px; object-fit: cover; background: #000; }
-    .inspect-btn { background: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 5px 10px; border-radius: 6px; font-size: 0.76rem; cursor: pointer; font-weight: 600; }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    body { font-family: 'Helvetica Neue', Segoe UI, Roboto, system-ui, sans-serif; background: #141414; color: #fff; margin: 0; padding: 0 0 50px; overflow-x: hidden; }
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(15,15,15,0.92); backdrop-filter: blur(8px); padding: 12px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #222; }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .logo { color: #e50914; font-size: 1.65rem; font-weight: 900; letter-spacing: 1px; text-decoration: none; }
+    .nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .nav-links a { color: #d4d4d4; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+    .nav-links a:hover { color: #fff; }
+    .container { width: 95%; max-width: 1400px; margin: 0 auto; }
+    .vault-header { padding: 28px 3% 20px; background: linear-gradient(180deg, #1f1416 0%, #141414 100%); border-bottom: 1px solid #262626; }
+    .vault-header h1 { margin: 0 0 6px; font-size: 1.85rem; }
+    .vault-sub { color: #a3a3a3; font-size: 0.88rem; margin-bottom: 16px; }
+    .search-box { width: 100%; max-width: 640px; background: #0f0f0f; border: 1px solid #333; color: #fff; padding: 11px 14px; border-radius: 6px; font-size: 0.92rem; margin-bottom: 14px; }
+    .search-box:focus { outline: none; border-color: #e50914; }
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #e5e5e5; padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .f-pill:hover, .f-pill.active { background: #fff; color: #000; border-color: #fff; }
+    .vault-list { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+    .v-row { background: #181818; border: 1px solid #262626; border-radius: 8px; padding: 12px; display: flex; gap: 14px; align-items: center; transition: border-color 0.15s, background 0.15s; cursor: pointer; }
+    .v-row:hover { border-color: #525252; background: #1f1f1f; }
+    .v-thumb { position: relative; width: 168px; min-width: 168px; aspect-ratio: 16/9; border-radius: 5px; overflow: hidden; background: #000; }
+    .v-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .play-ov { position: absolute; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s; font-size: 1.4rem; }
+    .v-row:hover .play-ov { opacity: 1; }
+    .v-info { flex: 1; min-width: 200px; }
+    .v-meta { font-size: 0.76rem; color: #a3a3a3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+    .frosted-tag { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.22); color: #f5f5f5; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+    .v-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 5px; line-height: 1.3; }
+    .v-stats { font-size: 0.78rem; color: #46d369; font-weight: 700; }
+    .v-actions { display: flex; gap: 8px; }
+    .c-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.45); background: rgba(42,42,42,0.8); color: #fff; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .c-btn.play { background: #fff; color: #000; border-color: #fff; }
+    .c-btn:hover { border-color: #fff; transform: scale(1.06); }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
-    .modal-card { background: #1e293b; border: 1px solid #38bdf8; border-radius: 12px; max-width: 520px; width: 100%; padding: 20px; }
-    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 12px; }
-    .modal-close { background: #0f172a; color: #94a3b8; border: 1px solid #334155; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-weight: bold; }
-    .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 0.84rem; }
-    .m-row { display: flex; justify-content: space-between; background: #0f172a; padding: 7px 10px; border-radius: 6px; }
-    .m-row span:first-child { color: #94a3b8; }
-    .m-row span:last-child { color: #f8fafc; font-weight: 600; }
-    footer { text-align: center; margin-top: 26px; font-size: 0.82rem; color: #64748b; }
-    @media (max-width: 720px) { .modal-grid { grid-template-columns: 1fr; } }
+    .modal-card { background: #181818; border: 1px solid #404040; border-radius: 10px; max-width: 580px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #2d2d2d; padding-bottom: 10px; margin-bottom: 12px; }
+    .modal-close { background: #262626; color: #fff; border: 0; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold; }
+    .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; font-size: 0.82rem; }
+    .m-row { display: flex; justify-content: space-between; background: #121212; padding: 7px 10px; border-radius: 4px; }
+    .m-row span:first-child { color: #a3a3a3; }
+    .m-row span:last-child { color: #fff; font-weight: 600; }
+    .video-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 8px; overflow: hidden; background: #000; }
+    .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    @media (max-width: 640px) { .v-row { flex-direction: column; align-items: flex-start; } .v-thumb { width: 100%; } .modal-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <a href="index.html" class="back-btn">← Back to Today's Live Rankings</a>
-      <h1>📜 VIBV — Full Viral Vault</h1>
-      <div id="vault-count" style="color:#94a3b8; font-size:0.9rem;">Loading archived winners...</div>
-    </header>
-    <div class="card">
-      <input type="text" id="q" class="search-input" placeholder="Search all past winners by title, creator, source, or date..." oninput="applyFilters()" />
-      <div class="pills" id="cat-pills"></div>
-      <div id="vault-list"></div>
+  <nav>
+    <div class="nav-left">
+      <a href="index.html" class="logo">VIBV</a>
+      <div class="nav-links">
+        <a href="index.html">← Back to Live Rankings</a>
+        <a href="category.html?cat=Breakout">Browse Categories</a>
+      </div>
     </div>
-    <footer>VIBV (Viral Index: Best Video) — Historical Breakout Archive</footer>
+    <div style="font-size:0.8rem; color:#46d369; font-weight:700;" id="vault-count">Loading Vault...</div>
+  </nav>
+
+  <div class="vault-header">
+    <div class="container">
+      <h1>VIBV — Full Viral Vault</h1>
+      <div class="vault-sub">Searchable archive of historical daily #1 winners, category champions, and North American breakout hits.</div>
+      <input type="text" id="search-input" class="search-box" placeholder="Search by title, creator, category, or date..." oninput="applyFilters()" />
+      <div class="filter-pills" id="pill-bar"></div>
+    </div>
   </div>
 
+  <div class="container">
+    <div class="vault-list" id="vault-list"></div>
+  </div>
+
+  <!-- In-Place Theater Lightbox Modal -->
+  <div class="modal-bg" id="theater-modal" onclick="if(event.target===this) closeTheater()">
+    <div class="modal-card" style="max-width:960px; padding:16px;">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <div>
+          <h3 id="t-title" style="margin:0 0 3px; font-size:1.15rem;">Video Title</h3>
+          <div id="t-sub" style="font-size:0.82rem; color:#a3a3a3;">Channel • Stats</div>
+        </div>
+        <button class="modal-close" onclick="closeTheater()">✕</button>
+      </div>
+      <div class="video-box">
+        <iframe id="theater-frame" src="" allow="autoplay; encrypted-media; allowfullscreen" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15-Signal Stats Modal -->
   <div class="modal-bg" id="stats-modal" onclick="if(event.target===this) closeModal()">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h3 id="m-title" style="margin:0 0 4px; font-size:1.05rem;">Video Title</h3>
-          <div id="m-sub" style="font-size:0.8rem; color:#94a3b8;">Channel • Source</div>
+          <span class="frosted-tag" id="m-tier">⚡ Breakout Surge</span>
+          <h3 id="m-title" style="margin:8px 0 2px; font-size:1.05rem;">Video Title</h3>
+          <div id="m-sub" style="font-size:0.8rem; color:#a3a3a3;">Channel • Source</div>
         </div>
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
@@ -71,81 +117,123 @@
   <script>
     const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
     const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
-    const ytScript = document.createElement('script');
-    ytScript.src = ['https://', 'www.youtube.', 'com/iframe_api'].join('');
-    document.head.appendChild(ytScript);
+    let allItems = [];
+    let activeFilter = "ALL";
+    const store = {};
 
-    let allHistory = [], activeTag = 'ALL', activeWrap = null;
-    const videoStore = {}, ytPlayers = {};
+    const filterTabs = [
+      { id: "ALL", label: "All Winners" },
+      { id: "Daily #1", label: "🏆 Daily #1" },
+      { id: "Music", label: "🎵 Music" },
+      { id: "Gaming", label: "🎮 Gaming" },
+      { id: "Pop Culture", label: "🎬 Pop Culture" },
+      { id: "Comedy", label: "😂 Comedy" },
+      { id: "Sports", label: "⚽ Sports" },
+      { id: "Tech & Future", label: "🚀 Tech & Future" },
+      { id: "Animals", label: "🐾 Animals" },
+      { id: "Creators", label: "🔥 Creators" }
+    ];
 
-    function registerYTPlayer(id) {
-      if (window.YT && window.YT.Player) {
-        ytPlayers[id] = new YT.Player(id, { events: { onStateChange: e => {
-          if (e.data === YT.PlayerState.PLAYING) Object.keys(ytPlayers).forEach(k => { if (k !== id && ytPlayers[k]?.pauseVideo) ytPlayers[k].pauseVideo(); });
-        }}});
-      } else setTimeout(() => registerYTPlayer(id), 300);
+    function renderPills() {
+      document.getElementById('pill-bar').innerHTML = filterTabs.map(t =>
+        `<button class="f-pill ${activeFilter === t.id ? 'active' : ''}" onclick="setFilter('${t.id}')">${t.label}</button>`
+      ).join('');
     }
+    function setFilter(f) { activeFilter = f; renderPills(); applyFilters(); }
 
-    function getVidId(v) { return v.id || (v.original_url?.includes("v=") ? v.original_url.split("v=")[1].split("&")[0] : ""); }
-    function getEmbed(v) { return v.embed_url || (getVidId(v) ? embBase + getVidId(v) : ""); }
-    function getThumb(v) { return v.thumbnail || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
+    function getVidId(v) { return (v && v.id) || (v && v.original_url && v.original_url.includes("v=") ? v.original_url.split("v=")[1].split("&")[0] : ""); }
+    function getEmbed(v) { return (v && v.embed_url) || (getVidId(v) ? embBase + getVidId(v) : ""); }
+    function getThumb(v) { return (v && v.thumbnail) || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
 
-    function playVault(wid, emb) {
-      if (activeWrap && activeWrap.id !== wid) { activeWrap.style.width = '130px'; activeWrap.style.minWidth = '130px'; activeWrap.style.marginBottom = '0'; }
-      const wrap = document.getElementById(wid);
-      if (!wrap || !emb) return;
-      wrap.style.width = '100%'; wrap.style.minWidth = '100%'; wrap.style.marginBottom = '10px';
-      activeWrap = wrap;
-      if (!wrap.querySelector('iframe')) {
-        const fid = 'yt-' + wid;
-        wrap.innerHTML = `<iframe id="${fid}" src="${emb}?autoplay=1&enablejsapi=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="autoplay; allowfullscreen" allowfullscreen></iframe>`;
-        registerYTPlayer(fid);
-      } else ytPlayers['yt-' + wid]?.playVideo?.();
+    function openTheater(uid) {
+      const v = store[uid];
+      if (!v) return;
+      document.getElementById('t-title').textContent = v.title || '';
+      document.getElementById('t-sub').textContent = `${v.channel || '-'} • ${v.views || '-'} • ${v.speed || '-'} • ${v.boost || '-'}`;
+      document.getElementById('theater-frame').src = `${getEmbed(v)}?autoplay=1&playsinline=1`;
+      document.getElementById('theater-modal').classList.add('open');
+    }
+    function closeTheater() {
+      document.getElementById('theater-frame').src = '';
+      document.getElementById('theater-modal').classList.remove('open');
     }
 
     function openModal(uid) {
-      const v = videoStore[uid];
+      const v = store[uid];
       if (!v) return;
+      document.getElementById('m-tier').textContent = v.tier || '📈 High Velocity';
       document.getElementById('m-title').textContent = v.title || '';
       document.getElementById('m-sub').textContent = `${v.channel || '-'} • ${v.source || '-'}`;
-      const rows = [['VIBV Score', v.score_fmt || '-'], ['Acceleration', v.accel || '1.0x'], ['Views', v.raw_views || v.views || '-'], ['Speed', v.speed || '-'], ['Boost', v.boost || '-'], ['Subs', v.subs || '-'], ['Likes', v.likes || '-'], ['Comments', v.comments || '-'], ['Engagement', v.engagement || '-'], ['Duration', `${v.duration || '-'} (${v.hd || 'HD'})`]];
+      const rows = [
+        ['1. VIBV Index Score', v.score_fmt || (v.score ? Number(v.score).toLocaleString() + ' pts' : '-')],
+        ['2. Signal Tier', v.tier || '📈 High Velocity'],
+        ['3. Exact Views / Votes', v.raw_views || v.views || '-'],
+        ['4. Velocity Speed', v.speed || '-'],
+        ['5. Hourly Acceleration', v.accel || '1.0x'],
+        ['6. Breakout Boost', v.boost || '-'],
+        ['7. Channel Subscribers', v.subs || '-'],
+        ['8. Catalog View Share', v.cat_share || '-'],
+        ['9. Likes / Upvotes', v.likes || '-'],
+        ['10. Comments', v.comments || '-'],
+        ['11. Engagement Rate', v.engagement || '-'],
+        ['12. Polarization (C/L)', v.polarization || '-'],
+        ['13. Video Duration', v.duration || '-'],
+        ['14. Stream Definition', v.hd || 'HD'],
+        ['15. Cross-Platform & Age', `${v.cross_platform || 'Single Platform'} • ${v.age || '-'}`]
+      ];
       document.getElementById('m-grid').innerHTML = rows.map(r => `<div class="m-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
       document.getElementById('stats-modal').classList.add('open');
     }
     function closeModal() { document.getElementById('stats-modal').classList.remove('open'); }
 
-    function setTag(t) { activeTag = t; applyFilters(); }
-
     function applyFilters() {
-      const q = document.getElementById('q').value.toLowerCase().trim();
-      document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.tag === activeTag));
-      const filtered = allHistory.filter(i => {
-        const tag = i.badge_label || '🏆 Daily #1';
-        if (activeTag !== 'ALL' && tag !== activeTag) return false;
-        return !q || (i.title || '').toLowerCase().includes(q) || (i.channel || '').toLowerCase().includes(q) || (i.source || '').toLowerCase().includes(q) || (i.updated_date || '').toLowerCase().includes(q);
+      const q = document.getElementById('search-input').value.toLowerCase().trim();
+      const filtered = allItems.filter(v => {
+        const badge = `${v.badge_label || ''} ${v.category_name || ''} ${v.cat_tag || ''}`;
+        if (activeFilter !== "ALL" && !badge.toLowerCase().includes(activeFilter.toLowerCase())) return false;
+        if (!q) return true;
+        return `${v.title || ''} ${v.channel || ''} ${v.source || ''} ${v.updated_date || ''} ${badge}`.toLowerCase().includes(q);
       });
-      document.getElementById('vault-list').innerHTML = filtered.map((v, i) => {
-        const uid = `v-${i}`, wid = `w-${uid}`, tag = v.badge_label || '🏆 Daily #1';
-        videoStore[uid] = v;
-        return `<div class="arch-item"><div class="arch-top" onclick="playVault('${wid}', '${getEmbed(v)}')">
-          <div id="${wid}" style="position:relative; width:130px; min-width:130px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000; transition:width 0.2s;">
-            <img loading="lazy" class="arch-thumb" style="width:100%; height:100%;" src="${getThumb(v)}" alt="${v.title || ''}" />
+      document.getElementById('vault-list').innerHTML = filtered.slice(0, 200).map((v, i) => {
+        const uid = 'v-' + i;
+        store[uid] = v;
+        const tag = v.badge_label || v.category_name || v.cat_tag || '🏆 Winner';
+        return `<div class="v-row" onclick="openTheater('${uid}')">
+          <div class="v-thumb">
+            <img loading="lazy" src="${getThumb(v)}" alt="" />
+            <div class="play-ov">▶</div>
           </div>
-          <div style="flex:1; min-width:200px;">
-            <div style="font-size:0.76rem; color:#94a3b8;"><span style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:1px 6px; border-radius:4px; font-weight:bold; margin-right:6px;">${tag}</span>${v.updated_date || ''} • ${v.source || ''} • ${v.views || ''}</div>
-            <div style="color:#f8fafc; font-weight:bold; font-size:0.94rem; margin:4px 0;">${v.title || ''}</div>
-            <div style="font-size:0.76rem; color:#38bdf8;">▶ Click to play widescreen</div>
+          <div class="v-info">
+            <div class="v-meta">
+              <span class="frosted-tag">${tag}</span>
+              <span>${v.updated_date || v.vault_date || ''}</span>
+              <span>• ${v.channel || ''}</span>
+            </div>
+            <div class="v-title">${v.title || ''}</div>
+            <div class="v-stats">${v.views || '-'} • ${v.speed || '-'} • ${v.boost || '-'}</div>
           </div>
-          <button class="inspect-btn" onclick="event.stopPropagation(); openModal('${uid}')">📊 Stats</button>
-        </div></div>`;
+          <div class="v-actions">
+            <button class="c-btn play" title="Watch in Theater" onclick="event.stopPropagation(); openTheater('${uid}')">▶</button>
+            <button class="c-btn" title="15-Signal Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button>
+          </div>
+        </div>`;
       }).join('');
     }
 
-    fetch('winner.json?t=' + Date.now()).then(r => r.json()).then(d => {
-      allHistory = d.history || [];
-      document.getElementById('vault-count').textContent = `${allHistory.length} total historical winners preserved`;
-      const tags = ['ALL', ...new Set(allHistory.map(i => i.badge_label || '🏆 Daily #1'))];
-      document.getElementById('cat-pills').innerHTML = tags.map(t => `<button class="pill ${t === 'ALL' ? 'active' : ''}" data-tag="${t}" onclick="setTag('${t}')">${t === 'ALL' ? 'All Winners' : t}</button>`).join('');
+    renderPills();
+    Promise.all([
+      fetch('winner.json?t=' + Date.now()).then(r => r.ok ? r.json() : {}),
+      fetch('vault.json?t=' + Date.now()).then(r => r.ok ? r.json() : [])
+    ]).then(([w, vault]) => {
+      const seen = new Set();
+      [...(w.history || []), ...(Array.isArray(vault) ? vault : [])].forEach(item => {
+        if (!item || !item.title) return;
+        const key = item.id || item.title;
+        if (seen.has(key)) return;
+        seen.add(key);
+        allItems.push(item);
+      });
+      document.getElementById('vault-count').textContent = `${allItems.length.toLocaleString()} Videos Archived`;
       applyFilters();
     });
   </script>
