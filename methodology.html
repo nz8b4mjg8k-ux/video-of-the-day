@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIBV — 15-Signal Stochastic Velocity Methodology</title>
+  <script>
+    const l = document.createElement('link');
+    l.rel = 'icon';
+    l.href = 'data:image/svg+xml,<svg xmlns="' + ['http://', 'www.w3.', 'org/2000/svg'].join('') + '" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔥</text></svg>';
+    document.head.appendChild(l);
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Helvetica Neue', Segoe UI, Roboto, system-ui, sans-serif; background: #141414; color: #fff; margin: 0; padding: 0 0 60px; overflow-x: hidden; line-height: 1.6; }
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(15,15,15,0.94); backdrop-filter: blur(10px); padding: 11px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #242424; }
+    .nav-left { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .brand-lockup { display: inline-flex; align-items: baseline; gap: 9px; text-decoration: none; }
+    .logo { color: #e50914; font-size: 1.7rem; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 18px rgba(229, 9, 20, 0.35); }
+    .brand-sub { color: #a3a3a3; font-size: 0.68rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; border-left: 1px solid #333; padding-left: 9px; }
+    .nav-links { display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { color: #e5e5e5; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+    .nav-links a:hover { color: #fff; }
+    .back-num1 { background: rgba(229, 9, 20, 0.72); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 6px 13px; border-radius: 5px; font-size: 0.8rem; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .back-num1:hover { background: #e50914; }
+    .container { width: 92%; max-width: 1050px; margin: 0 auto; }
+    .hero-banner { padding: 34px 3% 24px; background: linear-gradient(180deg, #1f1416 0%, #141414 100%); border-bottom: 1px solid #262626; }
+    .hero-banner h1 { margin: 0 0 8px; font-size: 1.9rem; }
+    .hero-banner p { margin: 0; color: #a3a3a3; font-size: 0.92rem; max-width: 780px; }
+    .card { background: #181818; border: 1px solid #262626; border-radius: 10px; padding: 22px; margin-top: 22px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.2rem; color: #fff; }
+    .card p { color: #b3b3b3; font-size: 0.88rem; margin: 0 0 12px; }
+    .math-hero { background: #0d0d0d; border: 1px solid #2d2d2d; border-left: 3px solid rgba(229, 9, 20, 0.75); padding: 18px 14px; border-radius: 6px; margin: 14px 0; overflow-x: auto; font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-size: 1.15rem; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; }
+    .frac > span:first-child { border-bottom: 1px solid #fff; padding: 0 6px 2px; }
+    .frac > span:last-child { padding: 2px 6px 0; }
+    .var-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 12px; }
+    .var-table th { text-align: left; color: #fff; border-bottom: 1px solid #333; padding: 9px 10px; background: #121212; }
+    .var-table td { border-bottom: 1px solid #222; padding: 9px 10px; color: #b3b3b3; vertical-align: top; }
+    .var-table td:first-child { color: #fff; font-weight: 700; font-family: 'Cambria Math', Georgia, serif; white-space: nowrap; }
+    .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    .tier-box { background: #121212; border: 1px solid #2a2a2a; border-radius: 8px; padding: 14px; }
+    .tier-box strong { display: block; font-size: 0.95rem; margin-bottom: 4px; }
+    .tier-box span { display: inline-block; font-size: 0.74rem; color: #46d369; font-weight: 700; margin-bottom: 6px; }
+    .tier-box p { margin: 0; font-size: 0.8rem; color: #a3a3a3; }
+    footer { text-align: center; margin-top: 36px; font-size: 0.8rem; color: #737373; }
+    @media (max-width: 720px) { .tier-grid { grid-template-columns: 1fr; } .nav-left { width: 100%; justify-content: space-between; } .nav-links { width: 100%; padding-top: 6px; border-top: 1px solid #222; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-left">
+      <a href="index.html" class="brand-lockup">
+        <span class="logo">VIBV</span>
+        <span class="brand-sub">Viral Index • Best Video</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#daily-race-sec">Top 10 Today</a>
+        <a href="index.html#hot60-sec">Last 60m</a>
+        <a href="index.html#cat-sec">Categories</a>
+        <a href="index.html#endless-sec">Endless Feed</a>
+        <a href="archive.html">Viral Vault</a>
+      </div>
+    </div>
+    <a href="index.html" class="back-num1">🏆 Back to #1 Video</a>
+  </nav>
+
+  <div class="hero-banner">
+    <div class="container">
+      <h1>∑ 15-Signal Stochastic Velocity Methodology</h1>
+      <p>How VIBV (Viral Index: Best Video) evaluates real-time North American behavioral velocity, channel baseline surprise, and cross-platform synergy to crown genuine cultural breakouts.</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h2>1. The Three VIBV Signal Tiers</h2>
+      <p>Every indexed video receives a composite score <strong>𝒱<sub>VIBV</sub>(t)</strong> and is automatically classified into one of three proprietary velocity tiers:</p>
+      <div class="tier-grid">
+        <div class="tier-box">
+          <strong>🔥 Historic Anomaly</strong>
+          <span>≥ 5,000,000 VIBV pts</span>
+          <p>Rare cultural mega-events exploding simultaneously across YouTube and Reddit at extreme hourly acceleration.</p>
+        </div>
+        <div class="tier-box">
+          <strong>⚡ Breakout Surge</strong>
+          <span>500,000 – 4,999,999 pts</span>
+          <p>High-momentum breakouts outperforming their creator's subscriber baseline with strong comment conviction.</p>
+        </div>
+        <div class="tier-box">
+          <strong>📈 High Velocity</strong>
+          <span>&lt; 500,000 VIBV pts</span>
+          <p>Top-performing North American uploads and niche category champions beating standard hourly decay curves.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Governing Stochastic Velocity Functional</h2>
+      <p>VIBV models every candidate video <i>ω ∈ Ω</i> as a non-stationary point process on a behavioral engagement manifold:</p>
+      <div class="math-hero">
+        <span>𝒱<sub>VIBV</sub>(t) =</span>
+        <span class="frac"><span>V(t) + 20L(t) + 60C(t)</span><span>max(Δt, 1)<sup>α</sup></span></span>
+        <span>· κ<sub>accel</sub>(t) ·</span>
+        <span class="frac"><span>V(t)</span><span>max(S<sup>β</sup>, 10)</span></span><sup>γ</sup>
+        <span>· (1 + min(<span class="frac"><span>V(t)</span><span>V<sub>Σ</sub></span></span>, ½)) · Φ<sub>react</sub> · Ψ<sub>social</sub></span>
+      </div>
+      <p>Where the behavioral reaction operator <strong>Φ<sub>react</sub></strong> expands into:</p>
+      <div class="math-hero">
+        <span>Φ<sub>react</sub> = (1 + <span class="frac"><span>L(t) + 4C(t)</span><span>V(t)</span></span>)<sup>2</sup> · (1 + min(<span class="frac"><span>C(t)</span><span>L(t)</span></span>, ½)) · clamp(<span class="frac"><span>log<sub>10</sub>(D<sub>sec</sub>)</span><span>2</span></span>, 0.55, 1.35) · η<sub>HD</sub></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Symbol-to-Data Verification Legend</h2>
+      <p>Open the <strong>⌄ 15-Signal Stats</strong> inspector on any video card across VIBV and plug its exact telemetry values into the table below to verify its score:</p>
+      <table class="var-table">
+        <thead>
+          <tr><th>Symbol</th><th>Mathematical Definition</th><th>Live Data Plugged In (From ⌄ Stats Modal)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>V(t), L(t), C(t)</td><td>Cumulative views, likes, and comments at scan epoch <i>t</i></td><td><code>Exact Views / Votes</code>, <code>Likes</code>, <code>Comments</code></td></tr>
+          <tr><td>Δt, α</td><td>Elapsed hours since upload with temporal decay exponent <i>α = 1.25</i></td><td><code>Uploaded &amp; Platform</code> (converted to hours)</td></tr>
+          <tr><td>κ<sub>accel</sub>(t)</td><td>First-order velocity derivative clamp(V̇(t)/V̇(t−Δτ), 0.75, 1.60)</td><td><code>Hourly Acceleration</code> (e.g. <code>1.24x</code>)</td></tr>
+          <tr><td>S, β, γ</td><td>Channel subscriber baseline <i>S</i> with sub-linear scaling <i>β = 0.72, γ = 0.28</i></td><td><code>Channel Subscribers</code></td></tr>
+          <tr><td>V<sub>Σ</sub></td><td>Cumulative lifetime views across the creator's entire catalog</td><td><code>Catalog View Share</code> (V(t)/V<sub>Σ</sub>)</td></tr>
+          <tr><td>D<sub>sec</sub>, η<sub>HD</sub></td><td>Stream duration in seconds and resolution gate <i>η<sub>HD</sub> ∈ {1.00, 1.08}</i></td><td><code>Video Duration</code> &amp; <code>Stream Definition</code></td></tr>
+          <tr><td>Ψ<sub>social</sub></td><td>Cross-platform resonance 1.50<sup>𝕀<sub>YT∩RD</sub></sup>(1 + 0.12(N<sub>sub</sub>−1))(0.85 + 0.30r<sub>↑</sub>)</td><td><code>Uploaded &amp; Platform</code> (<code>1.50x Synergy</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>VIBV (Viral Index: Best Video) — Live North American Viral Index. Videos belong to their respective creators.</footer>
+  </div>
+</body>
+</html>
