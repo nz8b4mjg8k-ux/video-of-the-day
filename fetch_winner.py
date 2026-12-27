@@ -69,10 +69,7 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
             continue
         if re.search(r"(netflix india|bollywood|tollywood|kollywood|box office collection|\bhindi\b|\btamil\b|\btelugu\b|\bmalayalam\b|\bkannada\b|\bpunjabi\b|\bbhojpuri\b|\bmarathi\b)", f"{blob} {sn.get('channelTitle', '').lower()}"):
             continue
-        if min_views >= 5000 and dur_sec < 45:
-            continue
-        if min_views >= 5000 and (v / max(sub, 1)) < 0.25:
-            continue
+       
 
         pub = datetime.datetime.fromisoformat(sn.get("publishedAt", "").replace("Z", "+00:00"))
         hrs = max((now - pub).total_seconds() / 3600.0, 0.15)
@@ -82,6 +79,12 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
         cinfo = cmap.get(sn.get("channelId", ""), {"subs": 50000, "tot_views": 500000})
         sub, tot_v = cinfo["subs"], cinfo["tot_views"]
         dur_sec = max(parse_dur(cd.get("duration", "PT1M")), 5)
+
+        if min_views >= 5000 and dur_sec < 45:
+            continue
+        if min_views >= 5000 and (v / max(sub, 1)) < 0.25:
+            continue
+            
         is_hd = cd.get("definition", "hd") == "hd"
 
         speed_hr = round(v / max(hrs, 0.25))
