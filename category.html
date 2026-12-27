@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIBV — Category Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Helvetica Neue', Segoe UI, Roboto, system-ui, sans-serif; background: #141414; color: #fff; margin: 0; padding: 0 0 50px; overflow-x: hidden; }
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(15,15,15,0.92); backdrop-filter: blur(8px); padding: 12px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #222; }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .logo { color: #e50914; font-size: 1.65rem; font-weight: 900; letter-spacing: 1px; text-decoration: none; }
+    .nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .nav-links a { color: #d4d4d4; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+    .nav-links a:hover, .nav-links a.active { color: #fff; }
+    .container { width: 95%; max-width: 1850px; margin: 0 auto; }
+    .cat-banner { padding: 26px 3% 18px; background: linear-gradient(180deg, #1f1416 0%, #141414 100%); border-bottom: 1px solid #262626; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .cat-banner h1 { margin: 0; font-size: 1.85rem; }
+    .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 0 4px; }
+    .tab-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #e5e5e5; padding: 6px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .tab-btn:hover, .tab-btn.active { background: #fff; color: #000; border-color: #fff; }
+    .lane { margin-top: 24px; }
+    .lane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .lane-head h2 { margin: 0; font-size: 1.12rem; color: #e5e5e5; }
+    .swimlane { display: flex; gap: 10px; overflow-x: auto; scroll-behavior: smooth; padding: 10px 2px 18px; scrollbar-width: none; }
+    .swimlane::-webkit-scrollbar { display: none; }
+    .feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; margin-top: 10px; }
+    .v-card { flex: 0 0 225px; width: 225px; background: #181818; border-radius: 6px; overflow: hidden; cursor: pointer; transition: transform 0.2s ease; }
+    .feed-grid .v-card { width: 100%; flex: none; }
+    @media (hover: hover) { .v-card:hover { transform: scale(1.06); z-index: 15; } }
+    .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .sub-pill { position: absolute; top: 8px; left: 8px; background: rgba(15,15,15,0.7); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.22); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+    .hover-panel { padding: 9px 10px; }
+    .v-title { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+    .circle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .c-btns { display: flex; gap: 6px; }
+    .c-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); background: rgba(42,42,42,0.7); color: #fff; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .c-btn.play { background: #fff; color: #000; border-color: #fff; }
+    .mini-line { font-size: 0.7rem; color: #46d369; font-weight: 700; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-card { background: #181818; border: 1px solid #404040; border-radius: 10px; max-width: 960px; width: 100%; padding: 16px; }
+    .video-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 8px; overflow: hidden; background: #000; }
+    .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    @media (max-width: 640px) { .v-card { flex: 0 0 190px; width: 190px; } .feed-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-left">
+      <a href="index.html" class="logo">VIBV</a>
+      <div class="nav-links">
+        <a href="index.html">← Back to Home</a>
+        <a href="archive.html">Viral Vault</a>
+      </div>
+    </div>
+    <div style="font-size:0.8rem; color:#a3a3a3;" id="cat-count">Loading category...</div>
+  </nav>
+
+  <div class="cat-banner">
+    <div>
+      <div style="font-size:0.75rem; color:#a3a3a3; text-transform:uppercase; letter-spacing:1px;">VIBV Niche Channel</div>
+      <h1 id="cat-heading">Category Hub</h1>
+    </div>
+    <div class="cat-tabs" id="cat-tabs"></div>
+  </div>
+
+  <div class="container">
+    <div class="lane" id="sec-top" style="display:none;">
+      <div class="lane-head"><h2>🔥 Top Ranked in This Category</h2></div>
+      <div class="swimlane" id="grid-top"></div>
+    </div>
+
+    <div class="lane" id="sec-rising" style="display:none;">
+      <div class="lane-head"><h2>⚡ Fast Rising (Uploaded in Last 6 Hours)</h2></div>
+      <div class="swimlane" id="grid-rising"></div>
+    </div>
+
+    <div class="lane" id="sec-gems" style="display:none;">
+      <div class="lane-head"><h2>💎 Hidden Gems (High Breakout Ratio)</h2></div>
+      <div class="swimlane" id="grid-gems"></div>
+    </div>
+
+    <div class="lane" id="sec-all">
+      <div class="lane-head"><h2>♾️ Complete Category Catalog</h2></div>
+      <div class="feed-grid" id="grid-all"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="theater-modal" onclick="if(event.target===this) closeTheater()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="t-title" style="margin:0; font-size:1.1rem;">Video</h3>
+        <button onclick="closeTheater()" style="background:#262626; color:#fff; border:0; border-radius:50%; width:30px; height:30px; cursor:pointer;">✕</button>
+      </div>
+      <div class="video-box"><iframe id="theater-frame" src="" allow="autoplay; encrypted-media; allowfullscreen" allowfullscreen></iframe></div>
+    </div>
+  </div>
+
+  <script>
+    const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
+    const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
+    const params = new URLSearchParams(window.location.search);
+    const activeCat = params.get('cat') || 'Breakout';
+    const allTabs = ['Breakout', 'Music', 'Gaming', 'Pop Culture', 'Comedy', 'Sports', 'Tech & Future', 'Animals', 'Creators', 'Reddit Viral'];
+    const store = {};
+
+    document.getElementById('cat-heading').textContent = activeCat;
+    document.title = `VIBV — ${activeCat} Viral Videos`;
+    document.getElementById('cat-tabs').innerHTML = allTabs.map(t =>
+      `<a class="tab-btn ${t.toLowerCase() === activeCat.toLowerCase() ? 'active' : ''}" href="category.html?cat=${encodeURIComponent(t)}">${t}</a>`
+    ).join('');
+
+    function getThumb(v) { return v.thumbnail || (v.id ? `${thmBase}${v.id}/mqdefault.jpg` : ""); }
+    function getEmbed(v) { return v.embed_url || (v.id ? embBase + v.id : ""); }
+
+    function playInline(wid, emb) {
+      const w = document.getElementById(wid);
+      if (!w || !emb) return;
+      w.onclick = null;
+      w.innerHTML = `<iframe src="${emb}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; allowfullscreen" allowfullscreen></iframe>`;
+    }
+
+    function openTheater(uid) {
+      const v = store[uid];
+      if (!v) return;
+      document.getElementById('t-title').textContent = v.title || '';
+      document.getElementById('theater-frame').src = `${getEmbed(v)}?autoplay=1&playsinline=1`;
+      document.getElementById('theater-modal').classList.add('open');
+    }
+    function closeTheater() {
+      document.getElementById('theater-frame').src = '';
+      document.getElementById('theater-modal').classList.remove('open');
+    }
+
+    function card(v, uid) {
+      store[uid] = v;
+      const wid = 'w-' + uid, emb = getEmbed(v);
+      return `<div class="v-card">
+        <div class="thumb-wrap" id="${wid}" onclick="playInline('${wid}', '${emb}')">
+          <img loading="lazy" src="${getThumb(v)}" alt="" />
+          <span class="sub-pill">${v.sub_tag || v.tier || 'Viral'}</span>
+        </div>
+        <div class="hover-panel">
+          <div class="circle-row">
+            <div class="c-btns">
+              <button class="c-btn play" onclick="playInline('${wid}', '${emb}')">▶</button>
+              <button class="c-btn" onclick="openTheater('${uid}')">⛶</button>
+            </div>
+            <span style="font-size:0.7rem; color:#a3a3a3;">${v.age || ''}</span>
+          </div>
+          <div class="v-title">${v.title || ''}</div>
+          <div class="mini-line">${v.views || '-'} • ${v.speed || '-'} • ${v.boost || '-'}</div>
+        </div>
+      </div>`;
+    }
+
+    Promise.all([
+      fetch('winner.json?t=' + Date.now()).then(r => r.ok ? r.json() : {}),
+      fetch('vault.json?t=' + Date.now()).then(r => r.ok ? r.json() : [])
+    ]).then(([w, vault]) => {
+      const combined = [...(w.daily_top10 || []), ...(w.hot_60m_top10 || []), ...(w.categories || []), ...(w.discovery_pool || []), ...(Array.isArray(vault) ? vault : [])];
+      const seen = new Set(), items = [];
+      combined.forEach(v => {
+        if (!v || !v.id || seen.has(v.id)) return;
+        seen.add(v.id);
+        const tag = (v.category_name || v.cat_tag || '').toLowerCase();
+        if (tag === activeCat.toLowerCase() || (activeCat === 'Breakout' && tag.includes('trending'))) items.push(v);
+      });
+      document.getElementById('cat-count').textContent = `${items.length} North American videos indexed in ${activeCat}`;
+      if (!items.length) {
+        document.getElementById('grid-all').innerHTML = `<p style="color:#a3a3a3;">No videos indexed in <strong>${activeCat}</strong> yet—check back after the next hourly scan!</p>`;
+        return;
+      }
+      document.getElementById('sec-top').style.display = 'block';
+      document.getElementById('grid-top').innerHTML = items.slice(0, 10).map((v, i) => card(v, 'top-' + i)).join('');
+
+      const rising = items.filter(v => v.sub_tag === 'Fast Rising' || (v.age || '').includes('m ago'));
+      if (rising.length) {
+        document.getElementById('sec-rising').style.display = 'block';
+        document.getElementById('grid-rising').innerHTML = rising.slice(0, 10).map((v, i) => card(v, 'ris-' + i)).join('');
+      }
+      const gems = items.filter(v => v.sub_tag === 'Hidden Gem' || (v.raw_boost || 0) >= 2.0);
+      if (gems.length) {
+        document.getElementById('sec-gems').style.display = 'block';
+        document.getElementById('grid-gems').innerHTML = gems.slice(0, 10).map((v, i) => card(v, 'gem-' + i)).join('');
+      }
+      document.getElementById('grid-all').innerHTML = items.map((v, i) => card(v, 'all-' + i)).join('');
+    });
+  </script>
+</body>
+</html>
