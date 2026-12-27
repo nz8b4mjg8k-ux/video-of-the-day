@@ -14,11 +14,11 @@
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { font-family: 'Helvetica Neue', Segoe UI, Roboto, system-ui, sans-serif; background: #141414; color: #fff; margin: 0; padding: 0 0 50px; overflow-x: hidden; }
-    nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(180deg, rgba(0,0,0,0.94) 0%, rgba(20,20,20,0.88) 100%); backdrop-filter: blur(10px); padding: 11px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #242424; }
-    .nav-left { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-    .brand-lockup { display: inline-flex; align-items: baseline; gap: 9px; text-decoration: none; }
-    .logo { color: #e50914; font-size: 1.7rem; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 18px rgba(229, 9, 20, 0.35); }
-    .brand-sub { color: #a3a3a3; font-size: 0.68rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; border-left: 1px solid #333; padding-left: 9px; }
+    nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(180deg, rgba(0,0,0,0.94) 0%, rgba(20,20,20,0.88) 100%); backdrop-filter: blur(10px); padding: 10px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #242424; }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand-lockup { position: relative; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding: 2px 6px; min-width: 195px; height: 34px; }
+    .logo-bg { color: rgba(229, 9, 20, 0.42); font-size: 2.05rem; font-weight: 900; letter-spacing: 5px; line-height: 1; user-select: none; text-shadow: 0 0 20px rgba(229, 9, 20, 0.3); }
+    .brand-fg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 0.68rem; font-weight: 900; letter-spacing: 1.7px; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,0.8); }
     .nav-links { display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
     .nav-links::-webkit-scrollbar { display: none; }
     .nav-links a { color: #e5e5e5; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
@@ -71,7 +71,7 @@
     .c-btns { display: flex; gap: 7px; }
     .c-btn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); background: rgba(42,42,42,0.8); color: #fff; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .c-btn.play { background: #fff; color: #000; border-color: #fff; }
-    .mini-line { font-size: 0.7rem; color: #46d369; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-line { font-size: 0.72rem; color: #46d369; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; margin-top: 12px; }
     .feed-grid .v-card { width: 100%; flex: none; }
     .vault-panel { background: #181818; padding: 18px; border-radius: 8px; border: 1px solid #262626; margin-top: 32px; }
@@ -96,7 +96,6 @@
     @media (max-width: 640px) {
       .nav-left { width: 100%; justify-content: space-between; }
       .nav-links { width: 100%; padding-top: 6px; border-top: 1px solid #222; gap: 14px; }
-      .brand-sub { font-size: 0.6rem; letter-spacing: 1px; }
       .v-card { flex: 0 0 172px; width: 172px; }
       .feed-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .modal-bg { padding: 0; align-items: flex-end; }
@@ -109,9 +108,9 @@
 <body>
   <nav>
     <div class="nav-left">
-      <a href="#" class="brand-lockup">
-        <span class="logo">VIBV</span>
-        <span class="brand-sub">Viral Index • Best Video</span>
+      <a href="#" class="brand-lockup" aria-label="VIBV Viral Index Best Video">
+        <span class="logo-bg">VIBV</span>
+        <span class="brand-fg">VIRAL INDEX • BEST VIDEO</span>
       </a>
       <div class="nav-links">
         <a href="#">Home</a>
@@ -147,8 +146,8 @@
       </div>
       <div class="stats-3">
         <div class="stat-box"><strong id="main-views">-</strong><span>Views / Upvotes</span></div>
-        <div class="stat-box"><strong id="main-speed">-</strong><span>Avg Velocity</span></div>
-        <div class="stat-box"><strong id="main-boost">-</strong><span>Breakout Boost</span></div>
+        <div class="stat-box"><strong id="main-speed">-</strong><span>Velocity</span></div>
+        <div class="stat-box"><strong id="main-boost">-</strong><span>Views vs Subs</span></div>
       </div>
       <div id="main-actions" style="display:flex; gap:10px; flex-wrap:wrap;"></div>
     </div>
@@ -308,22 +307,48 @@
       return s;
     }
 
+    function fmtWholeSpeed(v) {
+      const raw = Number(v.raw_speed || 0);
+      if (raw >= 1000) return `${Math.round(raw / 1000)}K/hr`;
+      if (raw > 0) return `${Math.round(raw)}/hr`;
+      return (v.speed || '0/hr').replace(/\.\d+K/, 'K');
+    }
+
+    function fmtWholeBoost(v) {
+      const b = Number(v.raw_boost != null ? v.raw_boost : parseFloat(v.boost || 0));
+      const whole = isNaN(b) ? 1 : Math.round(b);
+      return `${whole}x views vs subs`;
+    }
+
     function formatMiniStats(v) {
-      const parts = [v.views || '-', v.speed ? `${v.speed} avg` : ''];
-      if ((v.raw_boost || 0) >= 1.0 && v.boost) parts.push(v.boost);
-      if (v.age) parts.push(`Uploaded ${v.age}`);
-      return parts.filter(Boolean).join(' • ');
+      return `${v.views || '0 views'} • ${fmtWholeSpeed(v)} • ${fmtWholeBoost(v)}`;
     }
     let currentTheaterUid = null;
+    let activeInline = null;
+
+    function stopActiveInline() {
+      if (!activeInline) return;
+      activeInline.wrap.innerHTML = activeInline.origHtml;
+      const w = activeInline.wrap, e = activeInline.emb, u = activeInline.uid;
+      w.onclick = () => playInline(w.id, e, u);
+      activeInline = null;
+    }
+
     function sendToTheater(uid) {
       const v = videoStore[uid];
       if (!v) return;
       currentTheaterUid = uid;
       trackInterest(v, false, 5);
-      document.querySelectorAll('.thumb-wrap iframe').forEach(f => { const s = f.src; f.src = s; });
+      let startSec = 0;
+      if (activeInline && activeInline.uid === uid && activeInline.startedAt) {
+        startSec = Math.max(0, Math.floor((Date.now() - activeInline.startedAt) / 1000) - 2);
+      }
+      stopActiveInline();
+      const mainP = document.getElementById('main-player');
+      if (mainP && mainP.src.includes('autoplay=1')) mainP.src = mainP.src.replace('autoplay=1', 'autoplay=0');
       document.getElementById('t-title').textContent = v.title || 'Untitled';
       document.getElementById('t-sub').textContent = `${v.channel || '-'} • ${formatMiniStats(v)}`;
-      document.getElementById('theater-frame').src = `${getEmbed(v)}?autoplay=1&playsinline=1`;
+      document.getElementById('theater-frame').src = `${getEmbed(v)}?autoplay=1&playsinline=1&start=${startSec}`;
       document.getElementById('theater-modal').classList.add('open');
     }
 
@@ -409,9 +434,9 @@
         ['1. VIBV Index Score', v.score_fmt || (v.score ? Number(v.score).toLocaleString() + ' pts' : '-')],
         ['2. Signal Tier', v.tier || '📈 High Velocity'],
         ['3. Exact Views / Votes', v.raw_views || v.views || '-'],
-        ['4. Avg Velocity (Since Upload)', v.speed || '-'],
+        ['4. Avg Velocity (Since Upload)', fmtWholeSpeed(v)],
         ['5. Hourly Acceleration', v.accel || '1.0x'],
-        ['6. Breakout Boost', v.boost || '-'],
+        ['6. Views vs Subs Ratio', fmtWholeBoost(v)],
         ['7. Channel Subscribers', v.subs || '-'],
         ['8. Catalog View Share', v.cat_share || '-'],
         ['9. Likes / Upvotes', v.likes || '-'],
@@ -432,12 +457,17 @@
       if (!wrap || !embedUrl) return;
       if (uid && videoStore[uid]) trackInterest(videoStore[uid], false, 3);
       if (wrap.querySelector('iframe')) return;
+      stopActiveInline();
+      const mainP = document.getElementById('main-player');
+      if (mainP && mainP.src.includes('autoplay=1')) mainP.src = mainP.src.replace('autoplay=1', 'autoplay=0');
+      activeInline = { wrap, origHtml: wrap.innerHTML, emb: embedUrl, uid, startedAt: Date.now() };
       wrap.onclick = null;
       wrap.innerHTML = `<iframe src="${embedUrl}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; allowfullscreen" allowfullscreen></iframe>`;
     }
 
     let activeArchWrap = null;
     function playArchiveInline(wrapId, embedUrl, uid) {
+      stopActiveInline();
       if (activeArchWrap && activeArchWrap.id !== wrapId) {
         activeArchWrap.style.width = '120px';
         activeArchWrap.style.minWidth = '120px';
@@ -563,15 +593,15 @@
       const tw = document.getElementById('main-tier-wrap');
       if (tw) tw.innerHTML = `<span class="tier-pill">${d.tier || '⚡ Breakout Surge'}</span>`;
       const ma = document.getElementById('main-actions');
-      if (ma) ma.innerHTML = `<button class="nf-btn-white" onclick="document.getElementById('main-player').src='${getEmbed(d)}?autoplay=1&playsinline=1'">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
+      if (ma) ma.innerHTML = `<button class="nf-btn-white" onclick="stopActiveInline(); document.getElementById('main-player').src='${getEmbed(d)}?autoplay=1&playsinline=1'">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
       setTxt('main-chan', d.channel || '-');
       setTxt('main-age', d.age || '-');
       setTxt('main-src', d.source || '-');
       const mo = document.getElementById('main-orig');
       if (mo) mo.href = d.original_url || '#';
       setTxt('main-views', d.views || '-');
-      setTxt('main-speed', d.speed || '-');
-      setTxt('main-boost', d.boost || '-');
+      setTxt('main-speed', fmtWholeSpeed(d));
+      setTxt('main-boost', fmtWholeBoost(d));
 
       const dList = Array.isArray(d.daily_top10) ? d.daily_top10 : [];
       if (dList.length) {
