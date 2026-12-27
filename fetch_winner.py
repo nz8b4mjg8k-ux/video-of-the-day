@@ -5,6 +5,8 @@ KEY = os.environ.get("YOUTUBE_API_KEY")
 TZ = ZoneInfo("America/New_York")
 SUBS = ["Unexpected", "PublicFreakout", "nextfuckinglevel", "ContagiousLaughter", "Damnthatsinteresting", "videos", "canada", "interestingasfuck"]
 CATS = [("10", "Music", "🎵"), ("20", "Gaming", "🎮"), ("24", "Pop Culture", "🎬"), ("23", "Comedy", "😂"), ("17", "Sports", "⚽"), ("28", "Tech & Future", "🚀"), ("15", "Animals", "🐾"), ("22", "Creators", "🔥")]
+ALLOWED_COUNTRIES = {"", "US", "CA", "GB", "AU", "NZ"}
+FOREIGN_RE = re.compile(r"(netflix india|bollywood|tollywood|kollywood|mollywood|sandalwood|box office collection|\bhindi\b|\btamil\b|\btelugu\b|\bmalayalam\b|\bkannada\b|\bpunjabi\b|\bbhojpuri\b|\bmarathi\b|t-series|zee music|sony music india|yrf|saregama|set india|colors tv|ary digital|geo entertainment|hum tv|ndtv|aaj tak|manorama|asianet|sun tv|manju warrier|nithiin|nani)", re.I)
 
 YT_VID = "".join(["https://", "www.googleapis.", "com/youtube/v3/videos"])
 YT_SCH = "".join(["https://", "www.googleapis.", "com/youtube/v3/search"])
@@ -25,8 +27,16 @@ def get_chan_stats(cids):
     u = list(set(cids))[:50]
     if not KEY or not u:
         return {}
-    d = get_json(f"{YT_CHN}?part=statistics&id={','.join(u)}&key={KEY}")
-    return {i["id"]: {"subs": max(int(i.get("statistics", {}).get("subscriberCount", 10000)), 100), "tot_views": max(int(i.get("statistics", {}).get("viewCount", 100000)), 1000)} for i in d.get("items", [])}
+    d = get_json(f"{YT_CHN}?part=statistics,snippet&id={','.join(u)}&key={KEY}")
+    out = {}
+    for i in d.get("items", []):
+        st, sn = i.get("statistics", {}), i.get("snippet", {})
+        out[i["id"]] = {
+            "subs": max(int(st.get("subscriberCount", 10000)), 100),
+            "tot_views": max(int(st.get("viewCount", 100000)), 1000),
+            "country": (sn.get("country") or "").upper()
+        }
+    return out
 
 def parse_dur(iso):
     m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
@@ -39,7 +49,7 @@ def fmt_num(n):
         return f"{round(n / 1_000, 1)}K"
     return str(int(n))
 
-def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs=None, cat_label="General"):
+def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs=None, cat_label="Breakout"):
     out, now = [], datetime.datetime.now(datetime.timezone.utc)
     for it in items:
         st, sn, status, cd = it.get("statistics", {}), it.get("snippet", {}), it.get("status", {}), it.get("contentDetails", {})
@@ -51,7 +61,7 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
         if re.search(r"\b(live|24/7)\b", title, re.I) or "🔴" in title:
             continue
         lang = (sn.get("defaultAudioLanguage") or sn.get("defaultLanguage") or "").lower()
-        if lang and not lang.startswith("en"):
+        if lang and (not lang.startswith("en") or lang == "en-in"):
             continue
         if re.search(r"[^\x00-\x7F\u2010-\u205F\u2600-\u27BF\U0001F000-\U0001FFFF]", title + sn.get("channelTitle", "")):
             continue
@@ -65,7 +75,11 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
             continue
         if re.search(r"\b(ep|episode|part)\s*\d+\b", title, re.I) and (c / max(v, 1)) < 0.0012:
             continue
-        if re.search(r"(netflix india|bollywood|tollywood|kollywood|box office collection|\bhindi\b|\btamil\b|\btelugu\b|\bmalayalam\b|\bkannada\b|\bpunjabi\b|\bbhojpuri\b|\bmarathi\b)", f"{blob} {sn.get('channelTitle', '').lower()}"):
+        if FOREIGN_RE.search(f"{blob} {sn.get('channelTitle', '')}"):
+            continue
+
+        cinfo = cmap.get(sn.get("channelId", ""), {"subs": 50000, "tot_views": 500000, "country": ""})
+        if cinfo.get("country", "") not in ALLOWED_COUNTRIES:
             continue
 
         pub = datetime.datetime.fromisoformat(sn.get("publishedAt", "").replace("Z", "+00:00"))
@@ -73,7 +87,6 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
         if max_hrs and hrs > max_hrs:
             continue
         mins = max((now - pub).total_seconds() / 60.0, 5.0)
-        cinfo = cmap.get(sn.get("channelId", ""), {"subs": 50000, "tot_views": 500000})
         sub, tot_v = cinfo["subs"], cinfo["tot_views"]
         dur_sec = max(parse_dur(cd.get("duration", "PT1M")), 5)
 
@@ -102,15 +115,17 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
             sc = round(vel, 2)
 
         tier = "🔥 Historic Anomaly" if sc >= 5_000_000 else ("⚡ Breakout Surge" if sc >= 500_000 else "📈 High Velocity")
+        boost_val = round(v / sub, 1)
+        sub_tag = "Hidden Gem" if (sub < 100_000 and boost_val >= 2.0) else ("Fast Rising" if hrs <= 6.0 else "Viral Hit")
         vid = it["id"]
         out.append({
-            "source": src, "id": vid, "title": title, "tier": tier, "cat_tag": cat_label,
+            "source": src, "id": vid, "title": title, "tier": tier, "cat_tag": cat_label, "sub_tag": sub_tag,
             "channel": sn.get("channelTitle", "Unknown"), "subs": f"{sub:,}",
             "cat_share": f"{round(min((v / max(tot_v, v)) * 100, 100.0), 1)}%",
             "cross_platform": "Single Platform",
             "views": f"{fmt_num(v)} views", "raw_views": f"{v:,}",
             "speed": f"{fmt_num(speed_hr)}/hr", "raw_speed": speed_hr,
-            "accel": f"{round(accel, 2)}x", "boost": f"{round(v / sub, 1)}x normal",
+            "accel": f"{round(accel, 2)}x", "boost": f"{boost_val}x normal", "raw_boost": boost_val,
             "likes": f"{l:,}", "comments": f"{c:,}",
             "engagement": f"{round(((l + c) / max(v, 1)) * 100, 1)}%",
             "polarization": f"{round((c / max(l, 1)) * 100, 1)}%",
@@ -135,7 +150,7 @@ def yt_trend(cid=None, cname="General", n=12, prev_speeds=None, use_15=False, mi
         return []
     url = f"{YT_VID}?part=snippet,statistics,status,contentDetails,liveStreamingDetails&chart=mostPopular&regionCode={region}&maxResults={n}&key={KEY}" + (f"&videoCategoryId={cid}" if cid else "")
     items = get_json(url).get("items", [])
-    cmap = get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items]) if use_15 else {}
+    cmap = get_chan_stats([i.get("snippet", {}).get("channelId", "") for i in items])
     return parse_yt(items, cmap, f"YouTube ({region})", prev_speeds or {}, use_15, min_views, None, cname)
 
 def reddit_vids(tf="day", prev_speeds=None):
@@ -192,6 +207,14 @@ def dedup_merge(yt_list, red_list):
             merged[vid] = x
     return sorted(merged.values(), key=lambda x: x["score"], reverse=True)
 
+def is_clean_item(item):
+    txt = f"{item.get('title', '')} {item.get('channel', '')}"
+    if FOREIGN_RE.search(txt):
+        return False
+    if re.search(r"[^\x00-\x7F\u2010-\u205F\u2600-\u27BF\U0001F000-\U0001FFFF]", txt):
+        return False
+    return True
+
 def main():
     prev_speeds, old = {}, {}
     if os.path.exists("winner.json"):
@@ -213,18 +236,18 @@ def main():
     now = datetime.datetime.now(TZ)
     today, tstr = now.strftime("%B %d, %Y"), now.strftime("%I:%M %p %Z")
     hist, seen = [], set()
-    keep_keys = ["updated_date", "badge_label", "cat_tag", "tier", "title", "channel", "subs", "cat_share", "cross_platform", "views", "raw_views", "speed", "accel", "boost", "likes", "comments", "engagement", "polarization", "duration", "hd", "age", "score", "score_fmt", "source", "thumbnail", "embed_url", "original_url"]
+    keep_keys = ["updated_date", "badge_label", "cat_tag", "sub_tag", "tier", "title", "channel", "subs", "cat_share", "cross_platform", "views", "raw_views", "speed", "accel", "boost", "likes", "comments", "engagement", "polarization", "duration", "hd", "age", "score", "score_fmt", "source", "thumbnail", "embed_url", "original_url"]
 
     od = old.get("updated_date", "")
     if od and od != today:
-        if "title" in old:
+        if "title" in old and is_clean_item(old):
             item = {k: old.get(k, "") for k in keep_keys}
             item["badge_label"] = "🏆 Daily #1"
             hist.append(item)
             seen.add((od, "🏆 Daily #1"))
         for oc in old.get("categories", []):
             lbl = f"{oc.get('category_icon', '🏆')} {oc.get('category_name', 'Category')}"
-            if (od, lbl) not in seen:
+            if (od, lbl) not in seen and is_clean_item(oc):
                 c_item = {k: oc.get(k, "") for k in keep_keys}
                 c_item["updated_date"] = od
                 c_item["badge_label"] = lbl
@@ -232,7 +255,7 @@ def main():
                 seen.add((od, lbl))
     for h in old.get("history", []):
         hd, hlbl = h.get("updated_date", ""), h.get("badge_label", "🏆 Daily #1")
-        if hd and hd != today and (hd, hlbl) not in seen:
+        if hd and hd != today and (hd, hlbl) not in seen and is_clean_item(h):
             h["badge_label"] = hlbl
             hist.append(h)
             seen.add((hd, hlbl))
@@ -245,18 +268,35 @@ def main():
 
     w = dict(daily_unique[0])
     used_ids = h60_ids | {x["id"] for x in daily_unique}
-    cats = []
+    cats, all_cat_pool = [], []
     for cid, cname, cicon in CATS:
-        cv = [v for v in yt_trend(cid, cname, 12, prev_speeds, False, 5000, "US") if v["id"] not in used_ids]
+        raw_cv = yt_trend(cid, cname, 20, prev_speeds, True, 5000, "US")
+        all_cat_pool.extend(raw_cv)
+        cv = [v for v in raw_cv if v["id"] not in used_ids]
         if cv:
             tc = max(cv, key=lambda x: x["score"])
             used_ids.add(tc["id"])
             tc.update({"category_name": cname, "category_icon": cicon, "cat_tag": cname, "updated_date": f"Top {cname} • {today}"})
             cats.append(tc)
 
-    extra_pool = [x for x in (cands + h60) if x["id"] not in used_ids][:40]
+    extra_pool = [x for x in (cands + h60 + all_cat_pool) if x["id"] not in used_ids][:60]
     w.update({"updated_date": today, "last_checked": tstr, "daily_top10": daily_unique, "hot_60m_top10": h60_top, "categories": cats, "discovery_pool": extra_pool, "history": hist})
     json.dump(w, open("winner.json", "w", encoding="utf-8"), indent=2)
+
+    vault_map = {}
+    if os.path.exists("vault.json"):
+        try:
+            for item in json.load(open("vault.json", "r", encoding="utf-8")):
+                if item.get("id") and is_clean_item(item):
+                    vault_map[item["id"]] = item
+        except Exception:
+            pass
+    for item in (cands + h60 + cats + all_cat_pool):
+        if item.get("id") and is_clean_item(item):
+            item["vault_date"] = today
+            vault_map[item["id"]] = item
+    vault_list = sorted(vault_map.values(), key=lambda x: x.get("score", 0), reverse=True)[:5000]
+    json.dump(vault_list, open("vault.json", "w", encoding="utf-8"))
 
 if __name__ == "__main__":
     main()
