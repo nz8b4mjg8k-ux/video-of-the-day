@@ -81,18 +81,19 @@
     .arch-thumb { width: 120px; min-width: 120px; aspect-ratio: 16/9; border-radius: 4px; object-fit: cover; background: #000; }
     .vault-pill { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.25); color: #f5f5f5; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-right: 6px; cursor: pointer; display: inline-block; }
     .vault-pill:hover { background: rgba(255, 255, 255, 0.25); border-color: #fff; color: #fff; }
+    /* Pure Full-Screen Instant Vertical Doom-Scroll Overlay */
     .reels-overlay { display: none; position: fixed; inset: 0; background: #000; z-index: 1000; flex-direction: column; }
     .reels-overlay.open { display: flex; }
-    .reels-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1020; display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: linear-gradient(180deg, rgba(0,0,0,0.88) 0%, transparent 100%); pointer-events: none; }
+    .reels-topbar { position: fixed; top: 12px; left: 14px; right: 14px; z-index: 1020; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
     .reels-topbar > * { pointer-events: auto; }
-    .reels-feed { width: 100%; height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+    .reel-pill-btn { background: rgba(15,15,15,0.68); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 7px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .reel-pill-btn:hover { background: #fff; color: #000; }
+    .reels-feed { width: 100%; height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; scrollbar-width: none; background: #000; }
     .reels-feed::-webkit-scrollbar { display: none; }
-    .reel-slide { width: 100%; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 58px 16px 24px; position: relative; background: #050505; }
-    .reel-stage { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 12px; }
-    .reel-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-    .reel-title { margin: 0 0 4px; font-size: 1.15rem; font-weight: 800; color: #fff; line-height: 1.3; }
-    .reel-sub { font-size: 0.84rem; color: #46d369; font-weight: 700; }
-    .reel-controls { display: flex; gap: 8px; align-items: center; }
+    .reel-slide { width: 100%; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; position: relative; background: #000; overflow: hidden; }
+    .reel-stage { width: 100%; height: 100%; max-width: 1180px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .reel-stage .video-box { width: 100%; height: 100%; padding-bottom: 0; border-radius: 0; box-shadow: none; }
+    .reel-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 1050; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
     .modal-card { background: #181818; border: 1px solid #404040; border-radius: 10px; max-width: 580px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
@@ -113,9 +114,6 @@
       .mono-word { font-size: 0.58rem; letter-spacing: 0.8px; }
       .v-card { flex: 0 0 172px; width: 172px; }
       .feed-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .reel-slide { padding: 54px 8px 18px; }
-      .reel-title { font-size: 0.98rem; }
-      .reel-sub { font-size: 0.78rem; }
       .modal-bg { padding: 0; align-items: flex-end; }
       .modal-card { border-radius: 16px 16px 0 0; max-width: 100%; max-height: 92vh; padding: 16px; }
       .modal-grid { grid-template-columns: 1fr; }
@@ -250,14 +248,14 @@
     </footer>
   </div>
 
-  <!-- Full-Screen TikTok/Reels Style Vertical Doom-Scroll Overlay -->
+  <!-- Pure Full-Screen Instant Vertical Doom-Scroll Overlay -->
   <div class="reels-overlay" id="reels-overlay">
     <div class="reels-topbar">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span style="background:#e50914; color:#fff; font-weight:900; font-size:0.72rem; padding:3px 8px; border-radius:3px;">VIBV STREAM</span>
-        <span style="color:#d4d4d4; font-size:0.8rem; font-weight:600;">Scroll / Swipe ↑↓ to Binge</span>
+      <button class="reel-pill-btn" id="reel-cat-pill" onclick="if(currentTheaterUid && videoStore[currentTheaterUid]) openCategory(videoStore[currentTheaterUid].category_name || videoStore[currentTheaterUid].cat_tag || 'Breakout')">🔥 Breakout</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="reel-pill-btn" onclick="if(currentTheaterUid) openModal(currentTheaterUid)">ⓘ Stats</button>
+        <button class="reel-pill-btn" onclick="closeTheater()">✕ Exit</button>
       </div>
-      <button class="nf-btn-white" style="padding:7px 14px; font-size:0.84rem;" onclick="closeTheater()">✕ Exit Player</button>
     </div>
     <div class="reels-feed" id="reels-feed"></div>
   </div>
@@ -337,10 +335,36 @@
     let currentTheaterUid = null;
     let reelObserver = null;
 
-    function buildIframeHtml(embedUrl, startSec = 0) {
+    function buildIframeHtml(embedUrl, autoplay = true) {
       const isMobile = window.innerWidth <= 640;
+      const ap = autoplay ? '1' : '0';
       const muteParam = isMobile ? '&mute=1' : '';
-      return `<iframe src="${embedUrl}?autoplay=1&playsinline=1&rel=0${muteParam}&start=${startSec}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+      return `<iframe src="${embedUrl}?autoplay=${ap}&playsinline=1&rel=0&modestbranding=1${muteParam}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+    }
+
+    function updateReelCatPill(v) {
+      const pill = document.getElementById('reel-cat-pill');
+      if (!pill || !v) return;
+      const icon = v.category_icon || '🔥';
+      const name = v.category_name || v.cat_tag || 'Breakout';
+      pill.textContent = `${icon} ${name}`;
+    }
+
+    function warmNeighbors(keys, activeIdx) {
+      [activeIdx, activeIdx + 1, activeIdx + 2].forEach(i => {
+        if (i < 0 || i >= keys.length) return;
+        const u = keys[i];
+        const b = document.getElementById('rbox-' + u);
+        const v = videoStore[u];
+        if (!b || !v) return;
+        const isCurrent = (i === activeIdx);
+        const existing = b.querySelector('iframe');
+        if (!existing) {
+          b.innerHTML = buildIframeHtml(getEmbed(v), isCurrent);
+        } else if (isCurrent && existing.src.includes('autoplay=0')) {
+          existing.src = existing.src.replace('autoplay=0', 'autoplay=1');
+        }
+      });
     }
 
     function renderReelSlides() {
@@ -352,18 +376,7 @@
         return `<div class="reel-slide" id="slide-${uid}" data-uid="${uid}" data-idx="${idx}">
           <div class="reel-stage">
             <div class="video-box" id="rbox-${uid}">
-              <img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.45;" />
-            </div>
-            <div class="reel-meta">
-              <div style="flex:1; min-width:220px;">
-                <h3 class="reel-title">${v.title || 'Untitled'}</h3>
-                <div class="reel-sub">${v.channel || '-'} • ${formatMiniStats(v)}</div>
-              </div>
-              <div class="reel-controls">
-                <button class="nf-btn-gray" style="padding:7px 12px; font-size:0.82rem;" onclick="openModal('${uid}')">ⓘ Stats</button>
-                <button class="nf-btn-gray" style="padding:7px 12px; font-size:0.82rem;" onclick="scrollToSlide(${idx - 1})">↑ Prev</button>
-                <button class="nf-btn-white" style="padding:7px 14px; font-size:0.82rem;" onclick="scrollToSlide(${idx + 1})">Next ↓</button>
-              </div>
+              <img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;" />
             </div>
           </div>
         </div>`;
@@ -379,19 +392,18 @@
           if (!box || !v) return;
           if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
             currentTheaterUid = uid;
+            updateReelCatPill(v);
             trackInterest(v, true, 4);
-            if (!box.querySelector('iframe')) {
-              box.innerHTML = buildIframeHtml(getEmbed(v), 0);
-            }
+            warmNeighbors(keys, idx);
             if (idx >= keys.length - 5 && vaultCursor < vaultQueue.length) {
               loadNextBatch();
               const prevScroll = feed.scrollTop;
               renderReelSlides();
               feed.scrollTop = prevScroll;
             }
-          } else {
+          } else if (Math.abs(idx - keys.indexOf(currentTheaterUid)) > 2) {
             if (box.querySelector('iframe')) {
-              box.innerHTML = `<img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.45;" />`;
+              box.innerHTML = `<img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;" />`;
             }
           }
         });
@@ -408,7 +420,10 @@
     }
 
     function sendToTheater(uid) {
-      if (!videoStore[uid]) return;
+      const v = videoStore[uid];
+      if (!v) return;
+      currentTheaterUid = uid;
+      updateReelCatPill(v);
       const mainP = document.getElementById('main-player');
       if (mainP && mainP.src.includes('autoplay=1')) mainP.src = mainP.src.replace('autoplay=1', 'autoplay=0');
       renderReelSlides();
@@ -418,7 +433,6 @@
       const targetSlide = document.getElementById('slide-' + uid);
       if (targetSlide) targetSlide.scrollIntoView({ behavior: 'instant' });
     }
-
     function closeTheater() {
       if (reelObserver) reelObserver.disconnect();
       document.getElementById('reels-feed').innerHTML = '';
@@ -501,10 +515,6 @@
     }
     function closeModal() { document.getElementById('stats-modal').classList.remove('open'); }
 
-    function playInline(wrapId, embedUrl, uid) {
-      if (uid && videoStore[uid]) sendToTheater(uid);
-    }
-
     function rankSvg(n, strokeColor = '#595959') {
       return `<svg class="rank-svg" viewBox="0 0 70 130"><text x="35" y="112" text-anchor="middle" font-size="115" font-weight="900" font-family="Arial Black, Impact, sans-serif" fill="#141414" stroke="${strokeColor}" stroke-width="4">${n}</text></svg>`;
     }
@@ -517,13 +527,12 @@
 
     function buildCard(v, tag, ribbonMode, uid, rankNum, strokeColor = '#595959') {
       videoStore[uid] = v;
-      const wid = `wrap-${uid}`, emb = getEmbed(v);
       const catTarget = (v.category_name || v.cat_tag || 'Breakout').replace(/'/g, "\\'");
       let badgeHtml = `<span class="cat-pill" title="Open ${v.category_name || v.cat_tag || 'Category'} Hub" onclick="event.stopPropagation(); openCategory('${catTarget}');">${tag}</span>`;
       if (ribbonMode === 'today') badgeHtml = '<div class="ribbon">TOP 10<br>TODAY</div>';
       if (ribbonMode === 'hot60') badgeHtml = '<div class="ribbon hot">HOT 10<br>60 MIN</div>';
       const cardHtml = `<div class="v-card" onclick="sendToTheater('${uid}')">
-        <div class="thumb-wrap" id="${wid}">
+        <div class="thumb-wrap">
           <img loading="lazy" src="${getThumb(v)}" alt="${v.title || ''}" />
           ${badgeHtml}
         </div>
