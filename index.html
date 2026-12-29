@@ -71,7 +71,7 @@
     .c-btns { display: flex; gap: 7px; }
     .c-btn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); background: rgba(42,42,42,0.8); color: #fff; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .c-btn.play { background: #fff; color: #000; border-color: #fff; }
-    .mini-line { font-size: 0.72rem; color: #46d369; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-line { font-size: 0.68rem; color: #a3a3a3; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; margin-top: 12px; }
     .feed-grid .v-card { width: 100%; flex: none; }
     .vault-panel { background: #181818; padding: 18px; border-radius: 8px; border: 1px solid #262626; margin-top: 32px; }
@@ -81,17 +81,19 @@
     .arch-thumb { width: 120px; min-width: 120px; aspect-ratio: 16/9; border-radius: 4px; object-fit: cover; background: #000; }
     .vault-pill { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.25); color: #f5f5f5; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-right: 6px; cursor: pointer; display: inline-block; }
     .vault-pill:hover { background: rgba(255, 255, 255, 0.25); border-color: #fff; color: #fff; }
-    /* Pure Full-Screen Instant Vertical Doom-Scroll Overlay */
     .reels-overlay { display: none; position: fixed; inset: 0; background: #000; z-index: 1000; flex-direction: column; }
     .reels-overlay.open { display: flex; }
-    .reels-topbar { position: fixed; top: 12px; left: 14px; right: 14px; z-index: 1020; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+    .reels-topbar { position: fixed; top: 14px; left: 16px; right: 16px; z-index: 1020; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
     .reels-topbar > * { pointer-events: auto; }
-    .reel-pill-btn { background: rgba(15,15,15,0.68); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 7px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .reel-pill-btn { background: rgba(15,15,15,0.68); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .reel-pill-btn:hover { background: #fff; color: #000; }
+    .reels-nav-arrows { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 1020; display: flex; flex-direction: column; gap: 14px; }
+    .reel-arrow-btn { width: 46px; height: 46px; border-radius: 50%; background: rgba(32,32,32,0.82); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 1.2rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.15s, background 0.15s; }
+    .reel-arrow-btn:hover { background: #fff; color: #000; transform: scale(1.08); }
     .reels-feed { width: 100%; height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; scrollbar-width: none; background: #000; }
     .reels-feed::-webkit-scrollbar { display: none; }
     .reel-slide { width: 100%; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; position: relative; background: #000; overflow: hidden; }
-    .reel-stage { width: 100%; height: 100%; max-width: 1180px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .reel-stage { width: 100%; height: 100%; max-width: 1440px; display: flex; align-items: center; justify-content: center; position: relative; }
     .reel-stage .video-box { width: 100%; height: 100%; padding-bottom: 0; border-radius: 0; box-shadow: none; }
     .reel-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 1050; align-items: center; justify-content: center; padding: 16px; }
@@ -114,6 +116,7 @@
       .mono-word { font-size: 0.58rem; letter-spacing: 0.8px; }
       .v-card { flex: 0 0 172px; width: 172px; }
       .feed-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .reels-nav-arrows { display: none; }
       .modal-bg { padding: 0; align-items: flex-end; }
       .modal-card { border-radius: 16px 16px 0 0; max-width: 100%; max-height: 92vh; padding: 16px; }
       .modal-grid { grid-template-columns: 1fr; }
@@ -145,7 +148,6 @@
     </div>
   </nav>
 
-  <!-- Hero Theater Stage -->
   <div class="hero-grid">
     <div class="video-box">
       <iframe id="main-player" src="" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
@@ -172,10 +174,8 @@
   </div>
 
   <div class="container">
-    <!-- Top VIP Sponsor Banner -->
     <div id="sponsor-container" style="margin-top:16px;"></div>
 
-    <!-- Row 0: Personalized "Top Picks For You" -->
     <div class="lane" id="foryou-sec" style="display:none;">
       <div class="lane-head">
         <h2>Today's Top Picks for You</h2>
@@ -187,7 +187,6 @@
       <div class="swimlane" id="foryou-grid"></div>
     </div>
 
-    <!-- Row 1: Top 10 Videos Today -->
     <div class="lane" id="daily-race-sec" style="display:none;">
       <div class="lane-head">
         <h2>Top 10 Breakout Videos Today</h2>
@@ -199,7 +198,6 @@
       <div class="swimlane" id="daily-race-grid"></div>
     </div>
 
-    <!-- Row 2: Top 10 Last 60 Minutes -->
     <div class="lane" id="hot60-sec" style="display:none;">
       <div class="lane-head">
         <h2>Last 60 Minutes — Breaking Top 10</h2>
@@ -210,7 +208,7 @@
       </div>
       <div class="swimlane" id="hot60-grid"></div>
     </div>
-    <!-- Row 3: #1 by Category -->
+
     <div class="lane" id="cat-sec" style="display:none;">
       <div class="lane-head">
         <h2>#1 Viral Video by Category</h2>
@@ -222,7 +220,6 @@
       <div class="swimlane" id="cat-grid"></div>
     </div>
 
-    <!-- Row 4: Endless 5,000-Video Doom-Scroll Feed -->
     <div class="lane" id="endless-sec">
       <div class="lane-head">
         <h2>♾️ Endless Viral Feed <span id="vault-total-lbl" style="font-size:0.78rem; color:#a3a3a3; font-weight:normal;">(Scroll to binge)</span></h2>
@@ -231,7 +228,6 @@
       <div id="scroll-sentinel" style="text-align:center; padding:24px; color:#737373; font-size:0.85rem;">Loading more viral videos...</div>
     </div>
 
-    <!-- Full-Width Recent Viral Vault Preview -->
     <div class="vault-panel" id="archive-box" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
         <h3 style="margin:0; font-size:1.08rem;">Recent Viral Vault</h3>
@@ -248,7 +244,7 @@
     </footer>
   </div>
 
-  <!-- Pure Full-Screen Instant Vertical Doom-Scroll Overlay -->
+  <!-- Facebook Reels Full-Viewport Vertical Doom-Scroll Overlay -->
   <div class="reels-overlay" id="reels-overlay">
     <div class="reels-topbar">
       <button class="reel-pill-btn" id="reel-cat-pill" onclick="if(currentTheaterUid && videoStore[currentTheaterUid]) openCategory(videoStore[currentTheaterUid].category_name || videoStore[currentTheaterUid].cat_tag || 'Breakout')">🔥 Breakout</button>
@@ -256,6 +252,10 @@
         <button class="reel-pill-btn" onclick="if(currentTheaterUid) openModal(currentTheaterUid)">ⓘ Stats</button>
         <button class="reel-pill-btn" onclick="closeTheater()">✕ Exit</button>
       </div>
+    </div>
+    <div class="reels-nav-arrows">
+      <button class="reel-arrow-btn" title="Previous Video" onclick="stepReel(-1)">⌃</button>
+      <button class="reel-arrow-btn" title="Next Video" onclick="stepReel(1)">⌄</button>
     </div>
     <div class="reels-feed" id="reels-feed"></div>
   </div>
@@ -339,7 +339,7 @@
       const isMobile = window.innerWidth <= 640;
       const ap = autoplay ? '1' : '0';
       const muteParam = isMobile ? '&mute=1' : '';
-      return `<iframe src="${embedUrl}?autoplay=${ap}&playsinline=1&rel=0&modestbranding=1${muteParam}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+      return `<iframe src="${embedUrl}?autoplay=${ap}&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0&iv_load_policy=3${muteParam}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
     }
 
     function updateReelCatPill(v) {
@@ -376,7 +376,7 @@
         return `<div class="reel-slide" id="slide-${uid}" data-uid="${uid}" data-idx="${idx}">
           <div class="reel-stage">
             <div class="video-box" id="rbox-${uid}">
-              <img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;" />
+              <img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" />
             </div>
           </div>
         </div>`;
@@ -403,7 +403,7 @@
             }
           } else if (Math.abs(idx - keys.indexOf(currentTheaterUid)) > 2) {
             if (box.querySelector('iframe')) {
-              box.innerHTML = `<img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;" />`;
+              box.innerHTML = `<img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" />`;
             }
           }
         });
@@ -417,6 +417,12 @@
       if (!slides.length) return;
       const clamped = Math.max(0, Math.min(targetIdx, slides.length - 1));
       slides[clamped].scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function stepReel(dir) {
+      const keys = Object.keys(videoStore).filter(k => k !== 'main');
+      const idx = keys.indexOf(currentTheaterUid);
+      scrollToSlide(idx + dir);
     }
 
     function sendToTheater(uid) {
@@ -443,10 +449,8 @@
 
     document.addEventListener('keydown', e => {
       if (!document.getElementById('reels-overlay').classList.contains('open')) return;
-      const keys = Object.keys(videoStore).filter(k => k !== 'main');
-      const idx = keys.indexOf(currentTheaterUid);
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); scrollToSlide(idx + 1); }
-      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); scrollToSlide(idx - 1); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); stepReel(1); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); stepReel(-1); }
       if (e.key === 'Escape') closeTheater();
     });
 
@@ -617,12 +621,12 @@
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt('date', d.updated_date || '');
       const mp = document.getElementById('main-player');
-      if (mp) mp.src = getEmbed(d) + '?playsinline=1&rel=0';
+      if (mp) mp.src = getEmbed(d) + '?playsinline=1&rel=0&cc_load_policy=0&iv_load_policy=3';
       setTxt('main-title', d.title || 'No title');
       const tw = document.getElementById('main-tier-wrap');
       if (tw) tw.innerHTML = `<span class="tier-pill">${d.tier || '⚡ Breakout Surge'}</span>`;
       const ma = document.getElementById('main-actions');
-      if (ma) ma.innerHTML = `<button class="nf-btn-white" onclick="document.getElementById('main-player').src='${getEmbed(d)}?autoplay=1&playsinline=1&rel=0'">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
+      if (ma) ma.innerHTML = `<button class="nf-btn-white" onclick="document.getElementById('main-player').src='${getEmbed(d)}?autoplay=1&playsinline=1&rel=0&cc_load_policy=0&iv_load_policy=3'">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
       setTxt('main-chan', d.channel || '-');
       setTxt('main-age', d.age || '-');
       setTxt('main-src', d.source || '-');
