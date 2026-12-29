@@ -7,6 +7,7 @@ SUBS = ["Unexpected", "PublicFreakout", "nextfuckinglevel", "ContagiousLaughter"
 CATS = [("10", "Music", "🎵"), ("20", "Gaming", "🎮"), ("24", "Pop Culture", "🎬"), ("23", "Comedy", "😂"), ("17", "Sports", "⚽"), ("28", "Tech & Future", "🚀"), ("15", "Animals", "🐾"), ("22", "Creators", "🔥")]
 ALLOWED_COUNTRIES = {"", "US", "CA", "GB", "AU", "NZ"}
 FOREIGN_RE = re.compile(r"(netflix india|bollywood|tollywood|kollywood|mollywood|sandalwood|box office collection|\bhindi\b|\btamil\b|\btelugu\b|\bmalayalam\b|\bkannada\b|\bpunjabi\b|\bbhojpuri\b|\bmarathi\b|t-series|zee music|sony music india|yrf|saregama|set india|colors tv|ary digital|geo entertainment|hum tv|ndtv|aaj tak|manorama|asianet|sun tv|manju warrier|nithiin|nani)", re.I)
+NO_EMBED_RE = re.compile(r"\b(nfl|nba|mlb|nhl|ufc|wwe|espn|fox sports|cbs sports|nbc sports|sky sports|premier league|champions league|fifa|formula 1|f1|nascar|pga tour|bleacher report|house of highlights|sportscenter|undisputed|first take|pat mcafee|jimmy kimmel|jimmy fallon|stephen colbert|seth meyers|saturday night live|snl|the tonight show|late show|comedy central|adult swim|cartoon network|disney|marvel|star wars|warner bros|universal pictures|paramount|sony pictures|lionsgate)\b", re.I)
 
 YT_VID = "".join(["https://", "www.googleapis.", "com/youtube/v3/videos"])
 YT_SCH = "".join(["https://", "www.googleapis.", "com/youtube/v3/search"])
@@ -83,6 +84,8 @@ def parse_yt(items, cmap, src, prev_speeds, use_15=True, min_views=5000, max_hrs
         if re.search(r"\b(ep|episode|part)\s*\d+\b", title, re.I) and (c / max(v, 1)) < 0.0012:
             continue
         if FOREIGN_RE.search(f"{blob} {sn.get('channelTitle', '')}"):
+            continue
+        if NO_EMBED_RE.search(f"{title} {sn.get('channelTitle', '')}"):
             continue
 
         cinfo = cmap.get(sn.get("channelId", ""), {"subs": 50000, "tot_views": 500000, "country": ""})
@@ -220,7 +223,7 @@ def dedup_merge(yt_list, red_list):
 
 def is_clean_item(item):
     txt = f"{item.get('title', '')} {item.get('channel', '')}"
-    if FOREIGN_RE.search(txt):
+    if FOREIGN_RE.search(txt) or NO_EMBED_RE.search(txt):
         return False
     if re.search(r"[^\x00-\x7F\u2010-\u205F\u2600-\u27BF\U0001F000-\U0001FFFF]", txt):
         return False
