@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VIBV — Viral Index: Best Video</title>
+  <meta name="description" content="VIBV — Live North American Viral Index ranking today's fastest-growing breakout videos across YouTube and Reddit." />
   <script>
     const l = document.createElement('link');
     l.rel = 'icon';
@@ -127,7 +128,7 @@
 <body>
   <nav>
     <div class="nav-left">
-      <a href="#" class="brand-lockup" aria-label="VIBV Viral Index Best Video">
+      <a href="#" class="brand-lockup" aria-label="VIBV">
         <span class="mono-cell"><span class="mono-letter">V</span><span class="mono-word">VIRAL</span></span>
         <span class="mono-cell"><span class="mono-letter">I</span><span class="mono-word">INDEX</span></span>
         <span class="mono-cell"><span class="mono-letter">B</span><span class="mono-word">BEST</span></span>
@@ -156,16 +157,16 @@
       <div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <span class="num1-badge">#1 TODAY</span>
-          <span style="font-weight:800; font-size:0.85rem; color:#e5e5e5;">#1 Viral Video Today</span>
-          <span id="main-tier-wrap" title="VIBV Signal Tiers: 🔥 Historic Anomaly (5M+ pts) • ⚡ Breakout Surge (500K+ pts) • 📈 High Velocity (<500K pts)" style="cursor:help;"></span>
+          <span style="font-weight:800; font-size:0.85rem; color:#e5e5e5;">#1 Viral Today</span>
+          <span id="main-tier-wrap" title="Signal Tiers: Historic (5M+), Breakout (500K+), Velocity (<500K)" style="cursor:help;"></span>
         </div>
-        <h2 id="main-title" style="margin:0 0 8px; font-size:1.45rem; line-height:1.25;">Loading today's #1 viral video...</h2>
+        <h2 id="main-title" style="margin:0 0 8px; font-size:1.45rem; line-height:1.25;">Loading #1 video...</h2>
         <div style="font-size:0.86rem; color:#a3a3a3;">
           By <strong id="main-chan" style="color:#fff;">-</strong> • Uploaded <span id="main-age">-</span> • Via <span id="main-src">-</span> • <a id="main-orig" href="#" target="_blank" style="color:#fff; text-decoration:underline;">Source →</a>
         </div>
       </div>
       <div class="stats-3">
-        <div class="stat-box"><strong id="main-views">-</strong><span>Views / Upvotes</span></div>
+        <div class="stat-box"><strong id="main-views">-</strong><span>Views</span></div>
         <div class="stat-box"><strong id="main-speed">-</strong><span>Velocity</span></div>
         <div class="stat-box"><strong id="main-boost">-</strong><span>Views vs Subs</span></div>
       </div>
@@ -178,7 +179,7 @@
 
     <div class="lane" id="foryou-sec" style="display:none;">
       <div class="lane-head">
-        <h2>Today's Top Picks for You</h2>
+        <h2>Top Picks For You</h2>
         <div class="lane-controls">
           <button class="scroll-btn" onclick="scrollLane('foryou-grid', -700)">‹</button>
           <button class="scroll-btn" onclick="scrollLane('foryou-grid', 700)">›</button>
@@ -189,7 +190,7 @@
 
     <div class="lane" id="daily-race-sec" style="display:none;">
       <div class="lane-head">
-        <h2>Top 10 Breakout Videos Today</h2>
+        <h2>Top 10 Today</h2>
         <div class="lane-controls">
           <button class="scroll-btn" onclick="scrollLane('daily-race-grid', -700)">‹</button>
           <button class="scroll-btn" onclick="scrollLane('daily-race-grid', 700)">›</button>
@@ -200,7 +201,7 @@
 
     <div class="lane" id="hot60-sec" style="display:none;">
       <div class="lane-head">
-        <h2>Last 60 Minutes — Breaking Top 10</h2>
+        <h2>Last 60 Minutes</h2>
         <div class="lane-controls">
           <button class="scroll-btn" onclick="scrollLane('hot60-grid', -700)">‹</button>
           <button class="scroll-btn" onclick="scrollLane('hot60-grid', 700)">›</button>
@@ -211,7 +212,7 @@
 
     <div class="lane" id="cat-sec" style="display:none;">
       <div class="lane-head">
-        <h2>#1 Viral Video by Category</h2>
+        <h2>#1 By Category</h2>
         <div class="lane-controls">
           <button class="scroll-btn" onclick="scrollLane('cat-grid', -700)">‹</button>
           <button class="scroll-btn" onclick="scrollLane('cat-grid', 700)">›</button>
@@ -222,51 +223,62 @@
 
     <div class="lane" id="endless-sec">
       <div class="lane-head">
-        <h2>♾️ Endless Viral Feed <span id="vault-total-lbl" style="font-size:0.78rem; color:#a3a3a3; font-weight:normal;">(Scroll to binge)</span></h2>
+        <h2>♾️ Endless Feed <span id="vault-total-lbl" style="font-size:0.78rem; color:#a3a3a3; font-weight:normal;">(Scroll to binge)</span></h2>
       </div>
       <div class="feed-grid" id="endless-grid"></div>
-      <div id="scroll-sentinel" style="text-align:center; padding:24px; color:#737373; font-size:0.85rem;">Loading more viral videos...</div>
+      <div id="scroll-sentinel" style="text-align:center; padding:24px; color:#737373; font-size:0.85rem;">Loading videos...</div>
     </div>
 
     <div class="vault-panel" id="archive-box" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-        <h3 style="margin:0; font-size:1.08rem;">Recent Viral Vault</h3>
-        <a href="archive.html" style="color:#fff; font-size:0.82rem; font-weight:700; text-decoration:underline;">Open Full Vault →</a>
+        <h3 style="margin:0; font-size:1.08rem;">Recent Vault</h3>
+        <a href="archive.html" style="color:#fff; font-size:0.82rem; font-weight:700; text-decoration:underline;">Open Vault →</a>
       </div>
-      <input type="text" id="archive-search" class="search-input" placeholder="Quick filter past winners..." oninput="filterArchive()" />
+      <input type="text" id="archive-search" class="search-input" placeholder="Filter past winners..." oninput="filterArchive()" />
       <div id="archive-list"></div>
       <div id="archive-more-btn" style="text-align:center; margin-top:10px;"></div>
     </div>
 
     <footer>
-      VIBV (Viral Index: Best Video) — Live North American Viral Index. Videos belong to their respective creators. •
-      <a href="methodology.html">∑ 15-Signal Math &amp; Methodology</a>
+      VIBV — Live Viral Index. Videos belong to their creators. •
+      <a href="methodology.html">∑ 15-Signal Methodology</a>
     </footer>
   </div>
 
-  <!-- Facebook Reels Full-Viewport Vertical Doom-Scroll Overlay -->
   <div class="reels-overlay" id="reels-overlay">
     <div class="reels-topbar">
-      <button class="reel-pill-btn" id="reel-cat-pill" onclick="if(currentTheaterUid && videoStore[currentTheaterUid]) openCategory(videoStore[currentTheaterUid].category_name || videoStore[currentTheaterUid].cat_tag || 'Breakout')">🔥 Breakout</button>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <select id="reel-vibe-select" class="reel-pill-btn" style="appearance:none; padding-right:16px;" onchange="switchReelVibe(this.value)" title="Switch Vibe">
+          <option value="ALL">🌐 All Vibes</option>
+          <option value="Music">🎵 Music</option>
+          <option value="Gaming">🎮 Gaming</option>
+          <option value="Pop Culture">🎬 Pop Culture</option>
+          <option value="Comedy">😂 Comedy</option>
+          <option value="Sports">⚽ Sports</option>
+          <option value="Tech & Future">🚀 Tech</option>
+          <option value="Animals">🐾 Animals</option>
+          <option value="Creators">🔥 Creators</option>
+        </select>
+        <button class="reel-pill-btn" id="reel-cat-pill" onclick="if(currentTheaterUid && videoStore[currentTheaterUid]) openCategory(videoStore[currentTheaterUid].category_name || videoStore[currentTheaterUid].cat_tag || 'Breakout')">🔥 Breakout</button>
+      </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <button class="reel-pill-btn" onclick="if(currentTheaterUid) openModal(currentTheaterUid)">ⓘ Stats</button>
         <button class="reel-pill-btn" onclick="closeTheater()">✕ Exit</button>
       </div>
     </div>
     <div class="reels-nav-arrows">
-      <button class="reel-arrow-btn" title="Previous Video" onclick="stepReel(-1)">⌃</button>
-      <button class="reel-arrow-btn" title="Next Video" onclick="stepReel(1)">⌄</button>
+      <button class="reel-arrow-btn" title="Previous" onclick="stepReel(-1)">⌃</button>
+      <button class="reel-arrow-btn" title="Next" onclick="stepReel(1)">⌄</button>
     </div>
     <div class="reels-feed" id="reels-feed"></div>
   </div>
 
-  <!-- 15-Signal Stats Modal -->
   <div class="modal-bg" id="stats-modal" onclick="if(event.target===this) closeModal()">
     <div class="modal-card">
       <div class="modal-head">
         <div>
           <span class="tier-pill" id="m-tier">⚡ Breakout Surge</span>
-          <h3 id="m-title" style="margin:8px 0 2px; font-size:1.05rem;">Video Title</h3>
+          <h3 id="m-title" style="margin:8px 0 2px; font-size:1.05rem;">Title</h3>
           <div id="m-sub" style="font-size:0.8rem; color:#a3a3a3;">Channel • Source</div>
         </div>
         <button class="modal-close" onclick="closeModal()">✕</button>
@@ -274,13 +286,11 @@
       <div class="modal-grid" id="m-grid"></div>
     </div>
   </div>
-
   <script>
     const bookingUrl = ["https://", "buymeacoffee.", "com/vibv/e/611710"].join("");
     const embBase = ["https://", "www.youtube.", "com/embed/"].join("");
     const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
-    let latestData = null;
-    let cachedVault = [];
+    let latestData = null, cachedVault = [], currentTheaterUid = null, reelObserver = null, activeReelVibe = 'ALL';
     const videoStore = {};
 
     function scrollLane(id, px) {
@@ -299,9 +309,7 @@
       const tag = v.cat_tag || v.category_name || v.source || 'General';
       p.tags[tag] = (p.tags[tag] || 0) + weight;
       if (v.channel) p.creators[v.channel] = (p.creators[v.channel] || 0) + weight;
-      (v.title || '').toLowerCase().split(/\W+/).filter(w => w.length > 4).forEach(w => {
-        p.words[w] = (p.words[w] || 0) + 1;
-      });
+      (v.title || '').toLowerCase().split(/\W+/).filter(w => w.length > 4).forEach(w => { p.words[w] = (p.words[w] || 0) + 1; });
       if (v.id && !p.watched.includes(v.id)) p.watched.push(v.id);
       localStorage.setItem('vibv_prefs', JSON.stringify(p));
       if (latestData && !skipReRender) renderForYou(latestData);
@@ -325,70 +333,63 @@
 
     function fmtWholeBoost(v) {
       const b = Number(v.raw_boost != null ? v.raw_boost : parseFloat(v.boost || 0));
-      const whole = isNaN(b) ? 1 : Math.round(b);
-      return `${whole}x views vs subs`;
+      return `${isNaN(b) ? 1 : Math.round(b)}x views vs subs`;
     }
 
     function formatMiniStats(v) {
       return `${v.views || '0 views'} • ${fmtWholeSpeed(v)} • ${fmtWholeBoost(v)}`;
     }
-    let currentTheaterUid = null;
-    let reelObserver = null;
 
     function buildIframeHtml(embedUrl, autoplay = true) {
-      const isMobile = window.innerWidth <= 640;
       const ap = autoplay ? '1' : '0';
-      const muteParam = isMobile ? '&mute=1' : '';
-      return `<iframe src="${embedUrl}?autoplay=${ap}&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0&iv_load_policy=3${muteParam}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+      return `<iframe src="${embedUrl}?autoplay=${ap}&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0&cc_lang_pref=none&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
     }
 
     function updateReelCatPill(v) {
       const pill = document.getElementById('reel-cat-pill');
       if (!pill || !v) return;
-      const icon = v.category_icon || '🔥';
-      const name = v.category_name || v.cat_tag || 'Breakout';
-      pill.textContent = `${icon} ${name}`;
+      pill.textContent = `${v.category_icon || '🔥'} ${v.category_name || v.cat_tag || 'Breakout'}`;
+    }
+
+    function switchReelVibe(vibe) {
+      activeReelVibe = vibe || 'ALL';
+      renderReelSlides();
+      const feed = document.getElementById('reels-feed');
+      if (feed) feed.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function getFilteredReelKeys() {
+      return Object.keys(videoStore).filter(k => {
+        if (k === 'main') return false;
+        if (activeReelVibe === 'ALL') return true;
+        const v = videoStore[k];
+        return `${v.category_name || ''} ${v.cat_tag || ''} ${v.badge_label || ''}`.toLowerCase().includes(activeReelVibe.toLowerCase());
+      });
     }
 
     function warmNeighbors(keys, activeIdx) {
       [activeIdx, activeIdx + 1, activeIdx + 2].forEach(i => {
         if (i < 0 || i >= keys.length) return;
-        const u = keys[i];
-        const b = document.getElementById('rbox-' + u);
-        const v = videoStore[u];
+        const u = keys[i], b = document.getElementById('rbox-' + u), v = videoStore[u];
         if (!b || !v) return;
-        const isCurrent = (i === activeIdx);
-        const existing = b.querySelector('iframe');
-        if (!existing) {
-          b.innerHTML = buildIframeHtml(getEmbed(v), isCurrent);
-        } else if (isCurrent && existing.src.includes('autoplay=0')) {
-          existing.src = existing.src.replace('autoplay=0', 'autoplay=1');
-        }
+        const isCurrent = (i === activeIdx), existing = b.querySelector('iframe');
+        if (!existing) b.innerHTML = buildIframeHtml(getEmbed(v), isCurrent);
+        else if (isCurrent && existing.src.includes('autoplay=0')) existing.src = existing.src.replace('autoplay=0', 'autoplay=1');
       });
     }
 
     function renderReelSlides() {
       const feed = document.getElementById('reels-feed');
       if (!feed) return;
-      const keys = Object.keys(videoStore).filter(k => k !== 'main');
+      const keys = getFilteredReelKeys();
       feed.innerHTML = keys.map((uid, idx) => {
         const v = videoStore[uid];
-        return `<div class="reel-slide" id="slide-${uid}" data-uid="${uid}" data-idx="${idx}">
-          <div class="reel-stage">
-            <div class="video-box" id="rbox-${uid}">
-              <img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" />
-            </div>
-          </div>
-        </div>`;
+        return `<div class="reel-slide" id="slide-${uid}" data-uid="${uid}" data-idx="${idx}"><div class="reel-stage"><div class="video-box" id="rbox-${uid}"><img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" /></div></div></div>`;
       }).join('');
-
       if (reelObserver) reelObserver.disconnect();
       reelObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          const uid = entry.target.getAttribute('data-uid');
-          const idx = Number(entry.target.getAttribute('data-idx'));
-          const box = document.getElementById('rbox-' + uid);
-          const v = videoStore[uid];
+          const uid = entry.target.getAttribute('data-uid'), idx = Number(entry.target.getAttribute('data-idx')), box = document.getElementById('rbox-' + uid), v = videoStore[uid];
           if (!box || !v) return;
           if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
             currentTheaterUid = uid;
@@ -401,44 +402,41 @@
               renderReelSlides();
               feed.scrollTop = prevScroll;
             }
-          } else if (Math.abs(idx - keys.indexOf(currentTheaterUid)) > 2) {
-            if (box.querySelector('iframe')) {
-              box.innerHTML = `<img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" />`;
-            }
+          } else if (Math.abs(idx - keys.indexOf(currentTheaterUid)) > 2 && box.querySelector('iframe')) {
+            box.innerHTML = `<img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" />`;
           }
         });
       }, { root: feed, threshold: 0.65 });
-
       document.querySelectorAll('.reel-slide').forEach(s => reelObserver.observe(s));
     }
-
     function scrollToSlide(targetIdx) {
       const slides = document.querySelectorAll('.reel-slide');
       if (!slides.length) return;
-      const clamped = Math.max(0, Math.min(targetIdx, slides.length - 1));
-      slides[clamped].scrollIntoView({ behavior: 'smooth' });
+      slides[Math.max(0, Math.min(targetIdx, slides.length - 1))].scrollIntoView({ behavior: 'smooth' });
     }
 
     function stepReel(dir) {
-      const keys = Object.keys(videoStore).filter(k => k !== 'main');
-      const idx = keys.indexOf(currentTheaterUid);
-      scrollToSlide(idx + dir);
+      const keys = getFilteredReelKeys();
+      scrollToSlide(keys.indexOf(currentTheaterUid) + dir);
     }
 
     function sendToTheater(uid) {
       const v = videoStore[uid];
       if (!v) return;
+      activeReelVibe = 'ALL';
+      const sel = document.getElementById('reel-vibe-select');
+      if (sel) sel.value = 'ALL';
       currentTheaterUid = uid;
       updateReelCatPill(v);
       const mainP = document.getElementById('main-player');
       if (mainP && mainP.src.includes('autoplay=1')) mainP.src = mainP.src.replace('autoplay=1', 'autoplay=0');
       renderReelSlides();
-      const overlay = document.getElementById('reels-overlay');
-      overlay.classList.add('open');
+      document.getElementById('reels-overlay').classList.add('open');
       document.body.style.overflow = 'hidden';
       const targetSlide = document.getElementById('slide-' + uid);
       if (targetSlide) targetSlide.scrollIntoView({ behavior: 'instant' });
     }
+
     function closeTheater() {
       if (reelObserver) reelObserver.disconnect();
       document.getElementById('reels-feed').innerHTML = '';
@@ -476,14 +474,7 @@
 
     const sBox = document.getElementById('sponsor-container');
     if (sBox) {
-      sBox.innerHTML = `<div class="vip-sponsor">
-        <div>
-          <span style="background:rgba(229,9,20,0.65); color:#fff; font-size:0.68rem; font-weight:900; padding:2px 6px; border-radius:3px; margin-right:6px;">VIP SPOT</span>
-          <strong>Own the VIBV Front Page for 24 Hours (CA$10/day)</strong> —
-          <span style="color:#d4d4d4;">Drop your brand, product, meme, or link right in front of thousands of viral hunters.</span>
-        </div>
-        <a href="${bookingUrl}" target="_blank" class="nf-btn-white" style="margin:0; padding:8px 16px; font-size:0.85rem;">🎟️ Claim Tomorrow's Spot (CA$10) →</a>
-      </div>`;
+      sBox.innerHTML = `<div class="vip-sponsor"><div><span style="background:rgba(229,9,20,0.65); color:#fff; font-size:0.68rem; font-weight:900; padding:2px 6px; border-radius:3px; margin-right:6px;">VIP SPOT</span><strong>Own the VIBV Front Page for 24 Hours (CA$10/day)</strong> — <span style="color:#d4d4d4;">Drop your brand, product, meme, or link right in front of thousands of viral hunters.</span></div><a href="${bookingUrl}" target="_blank" class="nf-btn-white" style="margin:0; padding:8px 16px; font-size:0.85rem;">🎟️ Claim Tomorrow's Spot (CA$10) →</a></div>`;
     }
 
     function getVidId(v) { return (v && v.id) || (v && v.original_url && v.original_url.includes("v=") ? v.original_url.split("v=")[1].split("&")[0] : ""); }
@@ -535,23 +526,7 @@
       let badgeHtml = `<span class="cat-pill" title="Open ${v.category_name || v.cat_tag || 'Category'} Hub" onclick="event.stopPropagation(); openCategory('${catTarget}');">${tag}</span>`;
       if (ribbonMode === 'today') badgeHtml = '<div class="ribbon">TOP 10<br>TODAY</div>';
       if (ribbonMode === 'hot60') badgeHtml = '<div class="ribbon hot">HOT 10<br>60 MIN</div>';
-      const cardHtml = `<div class="v-card" onclick="sendToTheater('${uid}')">
-        <div class="thumb-wrap">
-          <img loading="lazy" src="${getThumb(v)}" alt="${v.title || ''}" />
-          ${badgeHtml}
-        </div>
-        <div class="hover-panel">
-          <div class="circle-row">
-            <div class="c-btns">
-              <button class="c-btn play" title="Watch in Binge Stream" onclick="event.stopPropagation(); sendToTheater('${uid}')">▶</button>
-              <button class="c-btn" title="Watch in Binge Stream" onclick="event.stopPropagation(); sendToTheater('${uid}')">⛶</button>
-            </div>
-            <button class="c-btn" title="15-Signal Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button>
-          </div>
-          <div class="v-title" title="${v.title || ''}">${v.title || ''}</div>
-          <div class="mini-line">${formatMiniStats(v)}</div>
-        </div>
-      </div>`;
+      const cardHtml = `<div class="v-card" onclick="sendToTheater('${uid}')"><div class="thumb-wrap"><img loading="lazy" src="${getThumb(v)}" alt="${v.title || ''}" />${badgeHtml}</div><div class="hover-panel"><div class="circle-row"><div class="c-btns"><button class="c-btn play" title="Watch" onclick="event.stopPropagation(); sendToTheater('${uid}')">▶</button><button class="c-btn" title="Watch" onclick="event.stopPropagation(); sendToTheater('${uid}')">⛶</button></div><button class="c-btn" title="Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button></div><div class="v-title" title="${v.title || ''}">${v.title || ''}</div><div class="mini-line">${formatMiniStats(v)}</div></div></div>`;
       return rankNum ? `<div class="rank-item">${rankSvg(rankNum, strokeColor)}${cardHtml}</div>` : cardHtml;
     }
 
@@ -563,7 +538,7 @@
         videoStore[uid] = v;
         const tag = v.badge_label || '🏆 Daily #1';
         const tagEsc = tag.replace(/'/g, "\\'");
-        return `<div class="arch-item"><div class="arch-top" onclick="sendToTheater('${uid}')"><img loading="lazy" class="arch-thumb" src="${getThumb(v)}" alt="${v.title || ''}" /><div style="flex:1; min-width:180px;"><div style="font-size:0.74rem; color:#a3a3a3;"><span class="vault-pill" onclick="event.stopPropagation(); openCategory('${tagEsc}');">${tag}</span>${v.updated_date || ''}</div><div style="color:#fff; font-weight:bold; font-size:0.88rem; margin:3px 0;">${v.title || ''}</div></div><button class="c-btn" title="15-Signal Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button></div></div>`;
+        return `<div class="arch-item"><div class="arch-top" onclick="sendToTheater('${uid}')"><img loading="lazy" class="arch-thumb" src="${getThumb(v)}" alt="${v.title || ''}" /><div style="flex:1; min-width:180px;"><div style="font-size:0.74rem; color:#a3a3a3;"><span class="vault-pill" onclick="event.stopPropagation(); openCategory('${tagEsc}');">${tag}</span>${v.updated_date || ''}</div><div style="color:#fff; font-weight:bold; font-size:0.88rem; margin:3px 0;">${v.title || ''}</div></div><button class="c-btn" title="Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button></div></div>`;
       }).join('');
     }
 
@@ -572,23 +547,19 @@
       const q = document.getElementById('archive-search').value.toLowerCase().trim();
       const matches = q ? latestData.history.filter(i => (i.title || "").toLowerCase().includes(q) || (i.channel || "").toLowerCase().includes(q) || (i.source || "").toLowerCase().includes(q) || (i.updated_date || "").toLowerCase().includes(q) || (i.badge_label || "").toLowerCase().includes(q)) : latestData.history;
       renderArchive(matches.slice(0, 6));
-      document.getElementById('archive-more-btn').innerHTML = `<a href="archive.html" class="nf-btn-white" style="margin-top:8px;">Open Full Viral Vault (${latestData.history.length} Saved) →</a>`;
+      document.getElementById('archive-more-btn').innerHTML = `<a href="archive.html" class="nf-btn-white" style="margin-top:8px;">Open Full Vault (${latestData.history.length} Saved) →</a>`;
     }
 
     let vaultQueue = [], vaultCursor = 0;
     function loadNextBatch() {
       if (vaultCursor >= vaultQueue.length) {
         const s = document.getElementById('scroll-sentinel');
-        if (s) s.textContent = `You reached the end of all ${vaultQueue.length} indexed videos!`;
+        if (s) s.textContent = `You reached the end of all ${vaultQueue.length} videos!`;
         return;
       }
       const batch = vaultQueue.slice(vaultCursor, vaultCursor + 24);
       const grid = document.getElementById('endless-grid');
-      if (grid) {
-        grid.insertAdjacentHTML('beforeend', batch.map((v, idx) =>
-          buildCard(v, v.category_name || v.cat_tag || 'Viral', null, 'inf-' + (vaultCursor + idx), null, '#595959')
-        ).join(''));
-      }
+      if (grid) grid.insertAdjacentHTML('beforeend', batch.map((v, idx) => buildCard(v, v.category_name || v.cat_tag || 'Viral', null, 'inf-' + (vaultCursor + idx), null, '#595959')).join(''));
       vaultCursor += batch.length;
     }
 
@@ -597,17 +568,26 @@
         cachedVault = Array.isArray(list) ? list : [];
         if (latestData) renderForYou(latestData);
         const combined = [...cachedVault, ...(fallbackPool || [])];
-        const p = getPrefs();
-        const seen = new Set(), fresh = [];
+        const p = getPrefs(), seen = new Set(), buckets = {};
         combined.forEach(v => {
           if (!v || !v.id || seen.has(v.id) || shownIds.has(v.id)) return;
           seen.add(v.id);
-          fresh.push(v);
+          const cat = v.category_name || v.cat_tag || 'General';
+          if (!buckets[cat]) buckets[cat] = [];
+          buckets[cat].push(v);
         });
-        fresh.sort((a, b) => (scoreAffinity(b, p) + Math.random() * 2) - (scoreAffinity(a, p) + Math.random() * 2));
-        vaultQueue = fresh;
+        Object.values(buckets).forEach(arr => arr.sort((a, b) => (scoreAffinity(b, p) + Math.random() * 2) - (scoreAffinity(a, p) + Math.random() * 2)));
+        const mixed = [], catKeys = Object.keys(buckets);
+        let added = true;
+        while (added) {
+          added = false;
+          for (const ck of catKeys) {
+            if (buckets[ck].length) { mixed.push(buckets[ck].shift()); added = true; }
+          }
+        }
+        vaultQueue = mixed;
         if (vaultQueue.length) {
-          document.getElementById('vault-total-lbl').textContent = `(${vaultQueue.length.toLocaleString()} North American videos ready — scroll to binge)`;
+          document.getElementById('vault-total-lbl').textContent = `(${vaultQueue.length.toLocaleString()} videos ready)`;
           loadNextBatch();
           const obs = new IntersectionObserver(entries => { if (entries[0].isIntersecting) loadNextBatch(); }, { rootMargin: '400px' });
           obs.observe(document.getElementById('scroll-sentinel'));
@@ -621,12 +601,12 @@
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt('date', d.updated_date || '');
       const mp = document.getElementById('main-player');
-      if (mp) mp.src = getEmbed(d) + '?playsinline=1&rel=0&cc_load_policy=0&iv_load_policy=3';
+      if (mp) mp.src = getEmbed(d) + '?playsinline=1&rel=0&cc_load_policy=0&cc_lang_pref=none&iv_load_policy=3';
       setTxt('main-title', d.title || 'No title');
       const tw = document.getElementById('main-tier-wrap');
       if (tw) tw.innerHTML = `<span class="tier-pill">${d.tier || '⚡ Breakout Surge'}</span>`;
       const ma = document.getElementById('main-actions');
-      if (ma) ma.innerHTML = `<button class="nf-btn-white" onclick="document.getElementById('main-player').src='${getEmbed(d)}?autoplay=1&playsinline=1&rel=0&cc_load_policy=0&iv_load_policy=3'">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
+      if (ma) ma.innerHTML = `<button class="nf-btn-white" onclick="document.getElementById('main-player').src='${getEmbed(d)}?autoplay=1&playsinline=1&rel=0&cc_load_policy=0&cc_lang_pref=none&iv_load_policy=3'">▶ Play</button><button class="nf-btn-gray" onclick="openModal('main')">ⓘ 15-Signal Stats</button>`;
       setTxt('main-chan', d.channel || '-');
       setTxt('main-age', d.age || '-');
       setTxt('main-src', d.source || '-');
@@ -637,31 +617,16 @@
       setTxt('main-boost', fmtWholeBoost(d));
 
       const dList = Array.isArray(d.daily_top10) ? d.daily_top10 : [];
-      if (dList.length) {
-        document.getElementById('daily-race-sec').style.display = 'block';
-        document.getElementById('daily-race-grid').innerHTML = dList.map((v, i) => buildCard(v, `#${i + 1} Today`, 'today', 'day-' + i, i + 1, '#595959')).join('');
-      }
+      if (dList.length) { document.getElementById('daily-race-sec').style.display = 'block'; document.getElementById('daily-race-grid').innerHTML = dList.map((v, i) => buildCard(v, `#${i + 1} Today`, 'today', 'day-' + i, i + 1, '#595959')).join(''); }
       const hList = Array.isArray(d.hot_60m_top10) ? d.hot_60m_top10 : [];
-      if (hList.length) {
-        document.getElementById('hot60-sec').style.display = 'block';
-        document.getElementById('hot60-grid').innerHTML = hList.map((v, i) => buildCard(v, `#${i + 1} (60m)`, 'hot60', 'h60-' + i, i + 1, '#e50914')).join('');
-      }
+      if (hList.length) { document.getElementById('hot60-sec').style.display = 'block'; document.getElementById('hot60-grid').innerHTML = hList.map((v, i) => buildCard(v, `#${i + 1} (60m)`, 'hot60', 'h60-' + i, i + 1, '#e50914')).join(''); }
       const cList = Array.isArray(d.categories) ? d.categories : [];
-      if (cList.length) {
-        document.getElementById('cat-sec').style.display = 'block';
-        document.getElementById('cat-grid').innerHTML = cList.map((v, i) => buildCard(v, `${v.category_icon || '🏆'} ${v.category_name || ''}`, null, 'cat-' + i, null, '#595959')).join('');
-      }
-      if (Array.isArray(d.history) && d.history.length) {
-        document.getElementById('archive-box').style.display = 'block';
-        filterArchive();
-      }
+      if (cList.length) { document.getElementById('cat-sec').style.display = 'block'; document.getElementById('cat-grid').innerHTML = cList.map((v, i) => buildCard(v, `${v.category_icon || '🏆'} ${v.category_name || ''}`, null, 'cat-' + i, null, '#595959')).join(''); }
+      if (Array.isArray(d.history) && d.history.length) { document.getElementById('archive-box').style.display = 'block'; filterArchive(); }
       renderForYou(d);
       const shownIds = new Set([d.id, ...dList.map(x => x && x.id), ...hList.map(x => x && x.id), ...cList.map(x => x && x.id)]);
       initEndlessFeed(shownIds, [...(d.discovery_pool || []), ...(d.history || [])]);
-    }).catch(err => {
-      console.error(err);
-      initEndlessFeed(new Set(), []);
-    });
+    }).catch(err => { console.error(err); initEndlessFeed(new Set(), []); });
   </script>
 </body>
 </html>
