@@ -231,6 +231,25 @@ def is_clean_item(item):
         return False
     return True
 
+def _build_static_card(v, tag, ribbon_mode=None, rank_num=None, stroke="#595959"):
+    t = html.escape(v.get("title", ""))
+    vid = v.get("id", "")
+    thm = html.escape(v.get("thumbnail") or (f"{THM}{vid}/mqdefault.jpg" if vid else ""))
+    rs = int(v.get("raw_speed", 0))
+    sp = f"{round(rs / 1000)}K/hr" if rs >= 1000 else f"{rs}/hr"
+    rb = round(float(v.get("raw_boost", 1)))
+    stats = f"{html.escape(v.get('views', '0 views'))} • {sp} • {rb}x views vs subs"
+    badge = f'<span class="cat-pill">{html.escape(tag)}</span>'
+    if ribbon_mode == "today":
+        badge = '<div class="ribbon">TOP 10<br>TODAY</div>'
+    elif ribbon_mode == "hot60":
+        badge = '<div class="ribbon hot">HOT 10<br>60 MIN</div>'
+    card = f'<div class="v-card"><div class="thumb-wrap"><img loading="lazy" src="{thm}" alt="{t}" />{badge}</div><div class="hover-panel"><div class="circle-row"><div class="c-btns"><button class="c-btn play">▶</button><button class="c-btn">⛶</button></div><button class="c-btn">⌄</button></div><div class="v-title" title="{t}">{t}</div><div class="mini-line">{stats}</div></div></div>'
+    if rank_num:
+        svg = f'<svg class="rank-svg" viewBox="0 0 70 130"><text x="35" y="112" text-anchor="middle" font-size="115" font-weight="900" font-family="Arial Black, Impact, sans-serif" fill="#141414" stroke="{stroke}" stroke-width="4">{rank_num}</text></svg>'
+        return f'<div class="rank-item">{svg}{card}</div>'
+    return card
+
 def prerender_index(w):
     if not os.path.exists("index.html"):
         return
@@ -242,17 +261,21 @@ def prerender_index(w):
         s_esc = html.escape(w.get("source", "-"))
         d_esc = html.escape(w.get("updated_date", ""))
         v_esc = html.escape(w.get("views", "-"))
+        thm_esc = html.escape(w.get("thumbnail", ""))
         rs = int(w.get("raw_speed", 0))
         sp_esc = f"{round(rs / 1000)}K/hr" if rs >= 1000 else f"{rs}/hr"
         rb = round(float(w.get("raw_boost", 1)))
         b_esc = f"{rb}x views vs subs"
         emb_esc = html.escape(w.get("embed_url", "")) + "?playsinline=1&rel=0&cc_load_policy=0&cc_lang_pref=none&iv_load_policy=3"
         orig_esc = html.escape(w.get("original_url", "#"))
-        seo = f'<meta name="description" content="VIBV #1 Viral Video Today: {t_esc} by {c_esc} ({v_esc}, {sp_esc}, {b_esc}). Live North American Viral Index." />'
-        if '<meta name="description"' in src:
-            src = re.sub(r'<meta name="description"[^>]*>', seo, src, count=1)
-        else:
-            src = src.replace("</title>", f"</title>\n  {seo}", 1)
+
+        seo = (
+            f'<meta name="description" content="VIBV #1 Viral Video Today: {t_esc} by {c_esc} ({v_esc}, {sp_esc}, {b_esc}). Live North American Viral Index." />\n'
+            f'  <meta property="og:title" content="VIBV #1 Today: {t_esc}" />\n'
+            f'  <meta property="og:description" content="By {c_esc} • {v_esc} • {sp_esc} • {b_esc}" />\n'
+            f'  <meta property="og:image" content="{thm_esc}" />'
+        )
+        src = re.sub(r'<meta name="description"[^>]*>(?:\s*<meta property="og:[^>]*>)*', seo, src, count=1)
         src = re.sub(r'(<span id="date">)[^<]*(</span>)', rf'\g<1>{d_esc}\g<2>', src, count=1)
         src = re.sub(r'(<iframe id="main-player" src=")[^"]*(")', rf'\g<1>{emb_esc}\g<2>', src, count=1)
         src = re.sub(r'(<h2 id="main-title"[^>]*>)[^<]*(</h2>)', rf'\g<1>{t_esc}\g<2>', src, count=1)
@@ -263,9 +286,34 @@ def prerender_index(w):
         src = re.sub(r'(<strong id="main-views">)[^<]*(</strong>)', rf'\g<1>{v_esc}\g<2>', src, count=1)
         src = re.sub(r'(<strong id="main-speed">)[^<]*(</strong>)', rf'\g<1>{sp_esc}\g<2>', src, count=1)
         src = re.sub(r'(<strong id="main-boost">)[^<]*(</strong>)', rf'\g<1>{b_esc}\g<2>', src, count=1)
+
+        d10 = w.get("daily_top10", [])
+        if d10:
+            d_html = "".join(_build_static_card(v, f"#{i+1} Today", "today", i+1, "#595959") for i, v in enumerate(d10))
+            src = re.sub(r'(<div class="lane" id="daily-race-sec" style=")display:none;(")', rf'\g<1>display:block;\g<2>', src, count=1)
+            src = re.sub(r'(<div class="swimlane" id="daily-race-grid">).*?(</div>)', rf'\g<1>{d_html}\g<2>', src, count=1, flags=re.S)
+
+        h60 = w.get("hot_60m_top10", [])
+        if h60:
+            h_html = "".join(_build_static_card(v, f"#{i+1} (60m)", "hot60", i+1, "#e50914") for i, v in enumerate(h60))
+            src = re.sub(r'(<div class="lane" id="hot60-sec" style=")display:none;(")', rf'\g<1>display:block;\g<2>', src, count=1)
+            src = re.sub(r'(<div class="swimlane" id="hot60-grid">).*?(</div>)', rf'\g<1>{h_html}\g<2>', src, count=1, flags=re.S)
+
+        cats = w.get("categories", [])
+        if cats:
+            c_html = "".join(_build_static_card(v, f"{v.get('category_icon', '🏆')} {v.get('category_name', '')}") for v in cats)
+            src = re.sub(r'(<div class="lane" id="cat-sec" style=")display:none;(")', rf'\g<1>display:block;\g<2>', src, count=1)
+            src = re.sub(r'(<div class="swimlane" id="cat-grid">).*?(</div>)', rf'\g<1>{c_html}\g<2>', src, count=1, flags=re.S)
+
+        pool = w.get("discovery_pool", [])[:12]
+        if pool:
+            e_html = "".join(_build_static_card(v, v.get("category_name") or v.get("cat_tag") or "Viral") for v in pool)
+            src = re.sub(r'(<div class="feed-grid" id="endless-grid">).*?(</div>)', rf'\g<1>{e_html}\g<2>', src, count=1, flags=re.S)
+
         open("index.html", "w", encoding="utf-8").write(src)
     except Exception:
         pass
+
 
 def main():
     prev_speeds, old = {}, {}
