@@ -237,8 +237,8 @@ def _build_static_card(v, tag, ribbon_mode=None, rank_num=None, stroke="#595959"
     thm = html.escape(v.get("thumbnail") or (f"{THM}{vid}/mqdefault.jpg" if vid else ""))
     rs = int(v.get("raw_speed", 0))
     sp = f"{round(rs / 1000)}K/hr" if rs >= 1000 else f"{rs}/hr"
-    rb = round(float(v.get("raw_boost", 1)))
-    stats = f"{html.escape(v.get('views', '0 views'))} • {sp} • {rb}x views vs subs"
+    rb = float(v.get("raw_boost", 0))
+    stats = f"{html.escape(v.get('views', '0 views'))} • {sp}" + (f" • {round(rb)}x views vs subs" if rb >= 0.95 else "")
     badge = f'<span class="cat-pill">{html.escape(tag)}</span>'
     if ribbon_mode == "today":
         badge = '<div class="ribbon">TOP 10<br>TODAY</div>'
@@ -264,15 +264,15 @@ def prerender_index(w):
         thm_esc = html.escape(w.get("thumbnail", ""))
         rs = int(w.get("raw_speed", 0))
         sp_esc = f"{round(rs / 1000)}K/hr" if rs >= 1000 else f"{rs}/hr"
-        rb = round(float(w.get("raw_boost", 1)))
-        b_esc = f"{rb}x views vs subs"
+        rb = float(w.get("raw_boost", 0))
+        b_esc = f"{round(rb)}x views vs subs" if rb >= 0.95 else "Top Trending"
         emb_esc = html.escape(w.get("embed_url", "")) + "?playsinline=1&rel=0&cc_load_policy=0&cc_lang_pref=none&iv_load_policy=3"
         orig_esc = html.escape(w.get("original_url", "#"))
 
         seo = (
-            f'<meta name="description" content="VIBV #1 Viral Video Today: {t_esc} by {c_esc} ({v_esc}, {sp_esc}, {b_esc}). Live North American Viral Index." />\n'
+            f'<meta name="description" content="VIBV #1 Viral Video Today: {t_esc} by {c_esc} ({v_esc}, {sp_esc}). Live North American Viral Index." />\n'
             f'  <meta property="og:title" content="VIBV #1 Today: {t_esc}" />\n'
-            f'  <meta property="og:description" content="By {c_esc} • {v_esc} • {sp_esc} • {b_esc}" />\n'
+            f'  <meta property="og:description" content="By {c_esc} • {v_esc} • {sp_esc}" />\n'
             f'  <meta property="og:image" content="{thm_esc}" />'
         )
         src = re.sub(r'<meta name="description"[^>]*>(?:\s*<meta property="og:[^>]*>)*', seo, src, count=1)
@@ -291,24 +291,24 @@ def prerender_index(w):
         if d10:
             d_html = "".join(_build_static_card(v, f"#{i+1} Today", "today", i+1, "#595959") for i, v in enumerate(d10))
             src = re.sub(r'(<div class="lane" id="daily-race-sec" style=")display:none;(")', rf'\g<1>display:block;\g<2>', src, count=1)
-            src = re.sub(r'(<div class="swimlane" id="daily-race-grid">).*?(</div>)', rf'\g<1>{d_html}\g<2>', src, count=1, flags=re.S)
+            src = re.sub(r'(<div class="swimlane" id="daily-race-grid">).*?(</div><!--DAILY_END-->)', rf'\g<1>{d_html}\g<2>', src, count=1, flags=re.S)
 
         h60 = w.get("hot_60m_top10", [])
         if h60:
             h_html = "".join(_build_static_card(v, f"#{i+1} (60m)", "hot60", i+1, "#e50914") for i, v in enumerate(h60))
             src = re.sub(r'(<div class="lane" id="hot60-sec" style=")display:none;(")', rf'\g<1>display:block;\g<2>', src, count=1)
-            src = re.sub(r'(<div class="swimlane" id="hot60-grid">).*?(</div>)', rf'\g<1>{h_html}\g<2>', src, count=1, flags=re.S)
+            src = re.sub(r'(<div class="swimlane" id="hot60-grid">).*?(</div><!--HOT60_END-->)', rf'\g<1>{h_html}\g<2>', src, count=1, flags=re.S)
 
         cats = w.get("categories", [])
         if cats:
             c_html = "".join(_build_static_card(v, f"{v.get('category_icon', '🏆')} {v.get('category_name', '')}") for v in cats)
             src = re.sub(r'(<div class="lane" id="cat-sec" style=")display:none;(")', rf'\g<1>display:block;\g<2>', src, count=1)
-            src = re.sub(r'(<div class="swimlane" id="cat-grid">).*?(</div>)', rf'\g<1>{c_html}\g<2>', src, count=1, flags=re.S)
+            src = re.sub(r'(<div class="swimlane" id="cat-grid">).*?(</div><!--CAT_END-->)', rf'\g<1>{c_html}\g<2>', src, count=1, flags=re.S)
 
         pool = w.get("discovery_pool", [])[:12]
         if pool:
             e_html = "".join(_build_static_card(v, v.get("category_name") or v.get("cat_tag") or "Viral") for v in pool)
-            src = re.sub(r'(<div class="feed-grid" id="endless-grid">).*?(</div>)', rf'\g<1>{e_html}\g<2>', src, count=1, flags=re.S)
+            src = re.sub(r'(<div class="feed-grid" id="endless-grid">).*?(</div><!--ENDLESS_END-->)', rf'\g<1>{e_html}\g<2>', src, count=1, flags=re.S)
 
         open("index.html", "w", encoding="utf-8").write(src)
     except Exception:
