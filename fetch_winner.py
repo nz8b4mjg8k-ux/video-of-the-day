@@ -1,4 +1,4 @@
-import os, re, json, math, datetime, urllib.request
+import os, re, html, json, math, datetime, urllib.request
 from zoneinfo import ZoneInfo
 
 KEY = os.environ.get("YOUTUBE_API_KEY")
@@ -231,6 +231,42 @@ def is_clean_item(item):
         return False
     return True
 
+def prerender_index(w):
+    if not os.path.exists("index.html"):
+        return
+    try:
+        src = open("index.html", "r", encoding="utf-8").read()
+        t_esc = html.escape(w.get("title", "VIBV #1 Viral Video"))
+        c_esc = html.escape(w.get("channel", "-"))
+        a_esc = html.escape(w.get("age", "-"))
+        s_esc = html.escape(w.get("source", "-"))
+        d_esc = html.escape(w.get("updated_date", ""))
+        v_esc = html.escape(w.get("views", "-"))
+        rs = int(w.get("raw_speed", 0))
+        sp_esc = f"{round(rs / 1000)}K/hr" if rs >= 1000 else f"{rs}/hr"
+        rb = round(float(w.get("raw_boost", 1)))
+        b_esc = f"{rb}x views vs subs"
+        emb_esc = html.escape(w.get("embed_url", "")) + "?playsinline=1&rel=0&cc_load_policy=0&cc_lang_pref=none&iv_load_policy=3"
+        orig_esc = html.escape(w.get("original_url", "#"))
+        seo = f'<meta name="description" content="VIBV #1 Viral Video Today: {t_esc} by {c_esc} ({v_esc}, {sp_esc}, {b_esc}). Live North American Viral Index." />'
+        if '<meta name="description"' in src:
+            src = re.sub(r'<meta name="description"[^>]*>', seo, src, count=1)
+        else:
+            src = src.replace("</title>", f"</title>\n  {seo}", 1)
+        src = re.sub(r'(<span id="date">)[^<]*(</span>)', rf'\g<1>{d_esc}\g<2>', src, count=1)
+        src = re.sub(r'(<iframe id="main-player" src=")[^"]*(")', rf'\g<1>{emb_esc}\g<2>', src, count=1)
+        src = re.sub(r'(<h2 id="main-title"[^>]*>)[^<]*(</h2>)', rf'\g<1>{t_esc}\g<2>', src, count=1)
+        src = re.sub(r'(<strong id="main-chan"[^>]*>)[^<]*(</strong>)', rf'\g<1>{c_esc}\g<2>', src, count=1)
+        src = re.sub(r'(<span id="main-age">)[^<]*(</span>)', rf'\g<1>{a_esc}\g<2>', src, count=1)
+        src = re.sub(r'(<span id="main-src">)[^<]*(</span>)', rf'\g<1>{s_esc}\g<2>', src, count=1)
+        src = re.sub(r'(<a id="main-orig" href=")[^"]*(")', rf'\g<1>{orig_esc}\g<2>', src, count=1)
+        src = re.sub(r'(<strong id="main-views">)[^<]*(</strong>)', rf'\g<1>{v_esc}\g<2>', src, count=1)
+        src = re.sub(r'(<strong id="main-speed">)[^<]*(</strong>)', rf'\g<1>{sp_esc}\g<2>', src, count=1)
+        src = re.sub(r'(<strong id="main-boost">)[^<]*(</strong>)', rf'\g<1>{b_esc}\g<2>', src, count=1)
+        open("index.html", "w", encoding="utf-8").write(src)
+    except Exception:
+        pass
+
 def main():
     prev_speeds, old = {}, {}
     if os.path.exists("winner.json"):
@@ -300,6 +336,7 @@ def main():
     extra_pool = [x for x in (cands + h60 + all_cat_pool) if x["id"] not in used_ids][:80]
     w.update({"updated_date": today, "last_checked": tstr, "daily_top10": daily_unique, "hot_60m_top10": h60_top, "categories": cats, "discovery_pool": extra_pool, "history": hist})
     json.dump(w, open("winner.json", "w", encoding="utf-8"), indent=2)
+    prerender_index(w)
 
     vault_map = {}
     if os.path.exists("vault.json"):
