@@ -173,14 +173,15 @@
     function formatMiniStats(v) { return `${v.views || '0 views'} • ${fmtWholeSpeed(v)} • ${fmtWholeBoost(v)}`; }
     function buildIframeHtml(embedUrl, ap = true) { return `<iframe src="${embedUrl}?autoplay=${ap ? '1' : '0'}&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0&cc_lang_pref=none&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`; }
 
-    function warmNeighbors(keys, idx) {
-      [idx, idx + 1, idx + 2].forEach(i => {
-        if (i < 0 || i >= keys.length) return;
-        const u = keys[i], b = document.getElementById('rbox-' + u), v = store[u];
+        function enforceSingleReel(keys, activeUid) {
+      keys.forEach(u => {
+        const b = document.getElementById('rbox-' + u), v = store[u];
         if (!b || !v) return;
-        const ex = b.querySelector('iframe');
-        if (!ex) b.innerHTML = buildIframeHtml(getEmbed(v), i === idx);
-        else if (i === idx && ex.src.includes('autoplay=0')) ex.src = ex.src.replace('autoplay=0', 'autoplay=1');
+        if (u === activeUid) {
+          if (!b.querySelector('iframe')) b.innerHTML = buildIframeHtml(getEmbed(v), true);
+        } else if (b.querySelector('iframe')) {
+          b.innerHTML = `<img src="${getThumb(v)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" />`;
+        }
       });
     }
 
@@ -193,15 +194,12 @@
       if (reelObserver) reelObserver.disconnect();
       reelObserver = new IntersectionObserver(entries => {
         entries.forEach(en => {
-          const k = en.target.getAttribute('data-uid'), idx = Number(en.target.getAttribute('data-idx')), box = document.getElementById('rbox-' + k), item = store[k];
-          if (!box || !item) return;
-          if (en.isIntersecting && en.intersectionRatio >= 0.65) {
-            currentUid = k;
-            document.getElementById('reel-cat-pill').textContent = `${item.category_icon || '🔥'} ${item.category_name || item.cat_tag || item.badge_label || 'Breakout'}`;
-            warmNeighbors(keys, idx);
-          } else if (Math.abs(idx - keys.indexOf(currentUid)) > 2 && box.querySelector('iframe')) {
-            box.innerHTML = `<img src="${getThumb(item)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" />`;
-          }
+          if (!en.isIntersecting || en.intersectionRatio < 0.65) return;
+          const k = en.target.getAttribute('data-uid'), item = store[k];
+          if (!item) return;
+          currentUid = k;
+          document.getElementById('reel-cat-pill').textContent = `${item.category_icon || '🔥'} ${item.category_name || item.cat_tag || item.badge_label || 'Breakout'}`;
+          enforceSingleReel(keys, k);
         });
       }, { root: feed, threshold: 0.65 });
       document.querySelectorAll('.reel-slide').forEach(s => reelObserver.observe(s));
