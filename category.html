@@ -4,98 +4,151 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VIBV — Category Hub</title>
+  <script>
+    const l = document.createElement('link');
+    l.rel = 'icon';
+    l.href = 'data:image/svg+xml,<svg xmlns="' + ['http://', 'www.w3.', 'org/2000/svg'].join('') + '" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔥</text></svg>';
+    document.head.appendChild(l);
+  </script>
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Helvetica Neue', Segoe UI, Roboto, system-ui, sans-serif; background: #141414; color: #fff; margin: 0; padding: 0 0 50px; overflow-x: hidden; }
-    nav { position: sticky; top: 0; z-index: 100; background: rgba(15,15,15,0.92); backdrop-filter: blur(8px); padding: 12px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #222; }
+    nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(180deg, rgba(0,0,0,0.94) 0%, rgba(20,20,20,0.88) 100%); backdrop-filter: blur(10px); padding: 10px 3%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #242424; }
     .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .logo { color: #e50914; font-size: 1.65rem; font-weight: 900; letter-spacing: 1px; text-decoration: none; }
-    .nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
-    .nav-links a { color: #d4d4d4; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
-    .nav-links a:hover, .nav-links a.active { color: #fff; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; padding: 2px 4px; }
+    .mono-cell { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 34px; }
+    .mono-letter { color: rgba(229, 9, 20, 0.5); font-size: 2.15rem; font-weight: 900; line-height: 1; user-select: none; text-shadow: 0 0 16px rgba(229, 9, 20, 0.35); }
+    .mono-word { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 0.66rem; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,0.98), 0 0 8px rgba(0,0,0,0.85); }
+    .nav-links { display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { color: #e5e5e5; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+    .nav-links a:hover { color: #fff; }
+    .back-num1 { background: rgba(229, 9, 20, 0.72); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 6px 13px; border-radius: 5px; font-size: 0.8rem; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .back-num1:hover { background: #e50914; }
     .container { width: 95%; max-width: 1850px; margin: 0 auto; }
-    .cat-banner { padding: 26px 3% 18px; background: linear-gradient(180deg, #1f1416 0%, #141414 100%); border-bottom: 1px solid #262626; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .cat-banner h1 { margin: 0; font-size: 1.85rem; }
-    .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 0 4px; }
-    .tab-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #e5e5e5; padding: 6px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; }
-    .tab-btn:hover, .tab-btn.active { background: #fff; color: #000; border-color: #fff; }
-    .lane { margin-top: 24px; }
-    .lane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .lane-head h2 { margin: 0; font-size: 1.12rem; color: #e5e5e5; }
-    .swimlane { display: flex; gap: 10px; overflow-x: auto; scroll-behavior: smooth; padding: 10px 2px 18px; scrollbar-width: none; }
-    .swimlane::-webkit-scrollbar { display: none; }
-    .feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; margin-top: 10px; }
-    .v-card { flex: 0 0 225px; width: 225px; background: #181818; border-radius: 6px; overflow: hidden; cursor: pointer; transition: transform 0.2s ease; }
-    .feed-grid .v-card { width: 100%; flex: none; }
-    @media (hover: hover) { .v-card:hover { transform: scale(1.06); z-index: 15; } }
-    .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+    .cat-header { padding: 24px 3% 18px; background: linear-gradient(180deg, #1f1416 0%, #141414 100%); border-bottom: 1px solid #262626; }
+    .cat-header h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    .cat-sub { color: #a3a3a3; font-size: 0.86rem; margin-bottom: 14px; }
+    .filter-pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .f-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #e5e5e5; padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; text-decoration: none; }
+    .f-pill:hover, .f-pill.active { background: #fff; color: #000; border-color: #fff; }
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; margin-top: 22px; }
+    .v-card { background: #181818; border-radius: 6px; overflow: hidden; transition: transform 0.22s ease, box-shadow 0.22s ease; cursor: pointer; }
+    @media (hover: hover) { .v-card:hover { transform: scale(1.06); box-shadow: 0 12px 28px rgba(0,0,0,0.9); z-index: 15; } }
+    .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .thumb-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .sub-pill { position: absolute; top: 8px; left: 8px; background: rgba(15,15,15,0.7); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.22); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+    .cat-pill { position: absolute; top: 8px; left: 8px; background: rgba(15, 15, 15, 0.68); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.25); color: #f5f5f5; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; z-index: 8; }
     .hover-panel { padding: 9px 10px; }
-    .v-title { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
-    .circle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .c-btns { display: flex; gap: 6px; }
-    .c-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); background: rgba(42,42,42,0.7); color: #fff; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .v-title { font-size: 0.82rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 7px; }
+    .circle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .c-btns { display: flex; gap: 7px; }
+    .c-btn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); background: rgba(42,42,42,0.8); color: #fff; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .c-btn.play { background: #fff; color: #000; border-color: #fff; }
-    .mini-line { font-size: 0.7rem; color: #46d369; font-weight: 700; }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    .mini-line { font-size: 0.68rem; color: #a3a3a3; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reels-overlay { display: none; position: fixed; inset: 0; background: #000; z-index: 1000; flex-direction: column; }
+    .reels-overlay.open { display: flex; }
+    .reels-topbar { position: fixed; top: 14px; left: 16px; right: 16px; z-index: 1020; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+    .reels-topbar > * { pointer-events: auto; }
+    .reel-pill-btn { background: rgba(15,15,15,0.68); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .reel-pill-btn:hover { background: #fff; color: #000; }
+    .reels-nav-arrows { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 1020; display: flex; flex-direction: column; gap: 14px; }
+    .reel-arrow-btn { width: 46px; height: 46px; border-radius: 50%; background: rgba(32,32,32,0.82); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 1.2rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .reel-arrow-btn:hover { background: #fff; color: #000; transform: scale(1.08); }
+    .reels-feed { width: 100%; height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; scrollbar-width: none; background: #000; }
+    .reels-feed::-webkit-scrollbar { display: none; }
+    .reel-slide { width: 100%; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; position: relative; background: #000; overflow: hidden; }
+    .reel-stage { width: 100%; height: 100%; max-width: 1440px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .reel-stage .video-box { width: 100%; height: 100%; position: relative; background: #000; }
+    .reel-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 1050; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
-    .modal-card { background: #181818; border: 1px solid #404040; border-radius: 10px; max-width: 960px; width: 100%; padding: 16px; }
-    .video-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 8px; overflow: hidden; background: #000; }
-    .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    @media (max-width: 640px) { .v-card { flex: 0 0 190px; width: 190px; } .feed-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
+    .modal-card { background: #181818; border: 1px solid #404040; border-radius: 10px; max-width: 580px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #2d2d2d; padding-bottom: 10px; margin-bottom: 12px; }
+    .modal-close { background: #262626; color: #fff; border: 0; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-weight: bold; }
+    .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; font-size: 0.82rem; }
+    .m-row { display: flex; justify-content: space-between; background: #121212; padding: 7px 10px; border-radius: 4px; }
+    .m-row span:first-child { color: #a3a3a3; }
+    .m-row span:last-child { color: #fff; font-weight: 600; }
+    footer { text-align: center; margin-top: 32px; font-size: 0.8rem; color: #737373; }
+    footer a { color: #a3a3a3; text-decoration: underline; }
+    @media (max-width: 640px) {
+      .nav-left { width: 100%; justify-content: space-between; }
+      .nav-links { width: 100%; padding-top: 6px; border-top: 1px solid #222; gap: 14px; }
+      .mono-cell { min-width: 38px; height: 30px; }
+      .mono-letter { font-size: 1.85rem; }
+      .mono-word { font-size: 0.58rem; letter-spacing: 0.8px; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .reels-nav-arrows { display: none; }
+      .modal-bg { padding: 0; align-items: flex-end; }
+      .modal-card { border-radius: 16px 16px 0 0; max-width: 100%; max-height: 92vh; padding: 16px; }
+      .modal-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <nav>
     <div class="nav-left">
-      <a href="index.html" class="logo">VIBV</a>
+      <a href="index.html" class="brand-lockup" aria-label="VIBV">
+        <span class="mono-cell"><span class="mono-letter">V</span><span class="mono-word">VIRAL</span></span>
+        <span class="mono-cell"><span class="mono-letter">I</span><span class="mono-word">INDEX</span></span>
+        <span class="mono-cell"><span class="mono-letter">B</span><span class="mono-word">BEST</span></span>
+        <span class="mono-cell"><span class="mono-letter">V</span><span class="mono-word">VIDEO</span></span>
+      </a>
       <div class="nav-links">
-        <a href="index.html">← Back to Home</a>
+        <a href="index.html">Home</a>
+        <a href="index.html#daily-race-sec">Top 10 Today</a>
+        <a href="index.html#hot60-sec">Last 60m</a>
+        <a href="index.html#cat-sec" style="color:#fff;">Categories</a>
+        <a href="index.html#endless-sec">Endless Feed</a>
         <a href="archive.html">Viral Vault</a>
       </div>
     </div>
-    <div style="font-size:0.8rem; color:#a3a3a3;" id="cat-count">Loading category...</div>
+    <a href="index.html" class="back-num1">🏆 Back to #1 Video</a>
   </nav>
 
-  <div class="cat-banner">
-    <div>
-      <div style="font-size:0.75rem; color:#a3a3a3; text-transform:uppercase; letter-spacing:1px;">VIBV Niche Channel</div>
+  <div class="cat-header">
+    <div class="container">
       <h1 id="cat-heading">Category Hub</h1>
+      <div class="cat-sub" id="cat-sub">Live North American breakout videos in this category, ranked by 15-Signal Velocity.</div>
+      <div class="filter-pills" id="cat-pills"></div>
     </div>
-    <div class="cat-tabs" id="cat-tabs"></div>
   </div>
 
   <div class="container">
-    <div class="lane" id="sec-top" style="display:none;">
-      <div class="lane-head"><h2>🔥 Top Ranked in This Category</h2></div>
-      <div class="swimlane" id="grid-top"></div>
-    </div>
-
-    <div class="lane" id="sec-rising" style="display:none;">
-      <div class="lane-head"><h2>⚡ Fast Rising (Uploaded in Last 6 Hours)</h2></div>
-      <div class="swimlane" id="grid-rising"></div>
-    </div>
-
-    <div class="lane" id="sec-gems" style="display:none;">
-      <div class="lane-head"><h2>💎 Hidden Gems (High Breakout Ratio)</h2></div>
-      <div class="swimlane" id="grid-gems"></div>
-    </div>
-
-    <div class="lane" id="sec-all">
-      <div class="lane-head"><h2>♾️ Complete Category Catalog</h2></div>
-      <div class="feed-grid" id="grid-all"></div>
-    </div>
+    <div class="cat-grid" id="cat-grid"></div>
+    <footer>
+      VIBV (Viral Index: Best Video) — Live North American Viral Index. Videos belong to their respective creators. •
+      <a href="methodology.html">∑ 15-Signal Math &amp; Methodology</a>
+    </footer>
   </div>
 
-  <div class="modal-bg" id="theater-modal" onclick="if(event.target===this) closeTheater()">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 id="t-title" style="margin:0; font-size:1.1rem;">Video</h3>
-        <button onclick="closeTheater()" style="background:#262626; color:#fff; border:0; border-radius:50%; width:30px; height:30px; cursor:pointer;">✕</button>
+  <div class="reels-overlay" id="reels-overlay">
+    <div class="reels-topbar">
+      <button class="reel-pill-btn" id="reel-cat-pill">🔥 Category</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="reel-pill-btn" onclick="if(currentUid) openModal(currentUid)">ⓘ Stats</button>
+        <button class="reel-pill-btn" onclick="closeTheater()">✕ Exit</button>
       </div>
-      <div class="video-box"><iframe id="theater-frame" src="" allow="autoplay; encrypted-media; allowfullscreen" allowfullscreen></iframe></div>
+    </div>
+    <div class="reels-nav-arrows">
+      <button class="reel-arrow-btn" title="Previous" onclick="stepReel(-1)">⌃</button>
+      <button class="reel-arrow-btn" title="Next" onclick="stepReel(1)">⌄</button>
+    </div>
+    <div class="reels-feed" id="reels-feed"></div>
+  </div>
+
+  <div class="modal-bg" id="stats-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span style="background:rgba(255,255,255,0.12); padding:3px 9px; border-radius:4px; font-size:0.75rem; font-weight:700;" id="m-tier">⚡ Breakout Surge</span>
+          <h3 id="m-title" style="margin:8px 0 2px; font-size:1.05rem;">Video Title</h3>
+          <div id="m-sub" style="font-size:0.8rem; color:#a3a3a3;">Channel • Source</div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-grid" id="m-grid"></div>
     </div>
   </div>
 
@@ -104,91 +157,101 @@
     const thmBase = ["https://", "i.ytimg.", "com/vi/"].join("");
     const params = new URLSearchParams(window.location.search);
     const activeCat = params.get('cat') || 'Breakout';
-    const allTabs = ['Breakout', 'Music', 'Gaming', 'Pop Culture', 'Comedy', 'Sports', 'Tech & Future', 'Animals', 'Creators', 'Reddit Viral'];
     const store = {};
+    let currentUid = null, reelObserver = null;
 
-    document.getElementById('cat-heading').textContent = activeCat;
-    document.title = `VIBV — ${activeCat} Viral Videos`;
-    document.getElementById('cat-tabs').innerHTML = allTabs.map(t =>
-      `<a class="tab-btn ${t.toLowerCase() === activeCat.toLowerCase() ? 'active' : ''}" href="category.html?cat=${encodeURIComponent(t)}">${t}</a>`
+    const allCats = [
+      { id: "Breakout", label: "🔥 Breakout" }, { id: "Music", label: "🎵 Music" },
+      { id: "Gaming", label: "🎮 Gaming" }, { id: "Pop Culture", label: "🎬 Pop Culture" },
+      { id: "Comedy", label: "😂 Comedy" }, { id: "Sports", label: "⚽ Sports" },
+      { id: "Tech & Future", label: "🚀 Tech & Future" }, { id: "Animals", label: "🐾 Animals" },
+      { id: "Creators", label: "🔥 Creators" }
+    ];
+
+    document.getElementById('cat-heading').textContent = `${activeCat} — Viral Hub`;
+    document.getElementById('cat-pills').innerHTML = allCats.map(c =>
+      `<a class="f-pill ${c.id.toLowerCase() === activeCat.toLowerCase() ? 'active' : ''}" href="category.html?cat=${encodeURIComponent(c.id)}">${c.label}</a>`
     ).join('');
 
-    function getThumb(v) { return v.thumbnail || (v.id ? `${thmBase}${v.id}/mqdefault.jpg` : ""); }
-    function getEmbed(v) { return v.embed_url || (v.id ? embBase + v.id : ""); }
+    function getVidId(v) { return (v && v.id) || (v && v.original_url && v.original_url.includes("v=") ? v.original_url.split("v=")[1].split("&")[0] : ""); }
+    function getEmbed(v) { return (v && v.embed_url) || (getVidId(v) ? embBase + getVidId(v) : ""); }
+    function getThumb(v) { return (v && v.thumbnail) || (getVidId(v) ? `${thmBase}${getVidId(v)}/mqdefault.jpg` : ""); }
+    function fmtWholeSpeed(v) { const r = Number(v.raw_speed || 0); return r >= 1000 ? `${Math.round(r / 1000)}K/hr` : (r > 0 ? `${Math.round(r)}/hr` : (v.speed || '0/hr').replace(/\.\d+K/, 'K')); }
+    function fmtWholeBoost(v) { const b = Number(v.raw_boost != null ? v.raw_boost : parseFloat(v.boost || 0)); return `${isNaN(b) ? 1 : Math.round(b)}x views vs subs`; }
+    function formatMiniStats(v) { return `${v.views || '0 views'} • ${fmtWholeSpeed(v)} • ${fmtWholeBoost(v)}`; }
+    function buildIframeHtml(embedUrl, ap = true) { return `<iframe src="${embedUrl}?autoplay=${ap ? '1' : '0'}&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0&cc_lang_pref=none&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`; }
 
-    function playInline(wid, emb) {
-      const w = document.getElementById(wid);
-      if (!w || !emb) return;
-      w.onclick = null;
-      w.innerHTML = `<iframe src="${emb}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; allowfullscreen" allowfullscreen></iframe>`;
+    function warmNeighbors(keys, idx) {
+      [idx, idx + 1, idx + 2].forEach(i => {
+        if (i < 0 || i >= keys.length) return;
+        const u = keys[i], b = document.getElementById('rbox-' + u), v = store[u];
+        if (!b || !v) return;
+        const ex = b.querySelector('iframe');
+        if (!ex) b.innerHTML = buildIframeHtml(getEmbed(v), i === idx);
+        else if (i === idx && ex.src.includes('autoplay=0')) ex.src = ex.src.replace('autoplay=0', 'autoplay=1');
+      });
     }
 
     function openTheater(uid) {
-      const v = store[uid];
-      if (!v) return;
-      document.getElementById('t-title').textContent = v.title || '';
-      document.getElementById('theater-frame').src = `${getEmbed(v)}?autoplay=1&playsinline=1`;
-      document.getElementById('theater-modal').classList.add('open');
-    }
-    function closeTheater() {
-      document.getElementById('theater-frame').src = '';
-      document.getElementById('theater-modal').classList.remove('open');
-    }
-
-    function card(v, uid) {
-      store[uid] = v;
-      const wid = 'w-' + uid, emb = getEmbed(v);
-      return `<div class="v-card">
-        <div class="thumb-wrap" id="${wid}" onclick="playInline('${wid}', '${emb}')">
-          <img loading="lazy" src="${getThumb(v)}" alt="" />
-          <span class="sub-pill">${v.sub_tag || v.tier || 'Viral'}</span>
-        </div>
-        <div class="hover-panel">
-          <div class="circle-row">
-            <div class="c-btns">
-              <button class="c-btn play" onclick="playInline('${wid}', '${emb}')">▶</button>
-              <button class="c-btn" onclick="openTheater('${uid}')">⛶</button>
-            </div>
-            <span style="font-size:0.7rem; color:#a3a3a3;">${v.age || ''}</span>
-          </div>
-          <div class="v-title">${v.title || ''}</div>
-          <div class="mini-line">${v.views || '-'} • ${v.speed || '-'} • ${v.boost || '-'}</div>
-        </div>
-      </div>`;
+      const v = store[uid]; if (!v) return;
+      currentUid = uid;
+      document.getElementById('reel-cat-pill').textContent = `${v.category_icon || '🔥'} ${v.category_name || v.cat_tag || activeCat}`;
+      const feed = document.getElementById('reels-feed'), keys = Object.keys(store);
+      feed.innerHTML = keys.map((k, idx) => `<div class="reel-slide" id="slide-${k}" data-uid="${k}" data-idx="${idx}"><div class="reel-stage"><div class="video-box" id="rbox-${k}"><img src="${getThumb(store[k])}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" /></div></div></div>`).join('');
+      if (reelObserver) reelObserver.disconnect();
+      reelObserver = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          const k = en.target.getAttribute('data-uid'), idx = Number(en.target.getAttribute('data-idx')), box = document.getElementById('rbox-' + k), item = store[k];
+          if (!box || !item) return;
+          if (en.isIntersecting && en.intersectionRatio >= 0.65) {
+            currentUid = k;
+            document.getElementById('reel-cat-pill').textContent = `${item.category_icon || '🔥'} ${item.category_name || item.cat_tag || activeCat}`;
+            warmNeighbors(keys, idx);
+          } else if (Math.abs(idx - keys.indexOf(currentUid)) > 2 && box.querySelector('iframe')) {
+            box.innerHTML = `<img src="${getThumb(item)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.25;" />`;
+          }
+        });
+      }, { root: feed, threshold: 0.65 });
+      document.querySelectorAll('.reel-slide').forEach(s => reelObserver.observe(s));
+      document.getElementById('reels-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      const ts = document.getElementById('slide-' + uid); if (ts) ts.scrollIntoView({ behavior: 'instant' });
     }
 
-    Promise.all([
-      fetch('winner.json?t=' + Date.now()).then(r => r.ok ? r.json() : {}),
-      fetch('vault.json?t=' + Date.now()).then(r => r.ok ? r.json() : [])
-    ]).then(([w, vault]) => {
-      const combined = [...(w.daily_top10 || []), ...(w.hot_60m_top10 || []), ...(w.categories || []), ...(w.discovery_pool || []), ...(Array.isArray(vault) ? vault : [])];
+    function stepReel(dir) {
+      const keys = Object.keys(store), slides = document.querySelectorAll('.reel-slide');
+      if (!slides.length) return;
+      slides[Math.max(0, Math.min(keys.indexOf(currentUid) + dir, slides.length - 1))].scrollIntoView({ behavior: 'smooth' });
+    }
+    function closeTheater() { if (reelObserver) reelObserver.disconnect(); document.getElementById('reels-feed').innerHTML = ''; document.getElementById('reels-overlay').classList.remove('open'); document.body.style.overflow = ''; currentUid = null; }
+    document.addEventListener('keydown', e => { if (!document.getElementById('reels-overlay').classList.contains('open')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); stepReel(1); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); stepReel(-1); } if (e.key === 'Escape') closeTheater(); });
+
+    function openModal(uid) {
+      const v = store[uid]; if (!v) return;
+      document.getElementById('m-tier').textContent = v.tier || '📈 High Velocity'; document.getElementById('m-title').textContent = v.title || ''; document.getElementById('m-sub').textContent = `${v.channel || '-'} • ${v.source || '-'}`;
+      const rows = [['1. VIBV Index Score', v.score_fmt || '-'], ['2. Signal Tier', v.tier || '📈 High Velocity'], ['3. Exact Views', v.raw_views || v.views || '-'], ['4. Avg Velocity', fmtWholeSpeed(v)], ['5. Acceleration', v.accel || '1.0x'], ['6. Views vs Subs', fmtWholeBoost(v)], ['7. Subscribers', v.subs || '-'], ['8. Catalog Share', v.cat_share || '-'], ['9. Likes', v.likes || '-'], ['10. Comments', v.comments || '-'], ['11. Engagement', v.engagement || '-'], ['12. Polarization', v.polarization || '-'], ['13. Duration', v.duration || '-'], ['14. Definition', v.hd || 'HD'], ['15. Uploaded', `Uploaded ${v.age || '-'} • ${v.cross_platform || 'Single Platform'}`]];
+      document.getElementById('m-grid').innerHTML = rows.map(r => `<div class="m-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+      document.getElementById('stats-modal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('stats-modal').classList.remove('open'); }
+    Promise.all([fetch('winner.json?t=' + Date.now()).then(r => r.ok ? r.json() : {}), fetch('vault.json?t=' + Date.now()).then(r => r.ok ? r.json() : [])]).then(([w, vault]) => {
+      const pool = [w, ...(w.daily_top10 || []), ...(w.hot_60m_top10 || []), ...(w.categories || []), ...(w.discovery_pool || []), ...(Array.isArray(vault) ? vault : [])];
       const seen = new Set(), items = [];
-      combined.forEach(v => {
+      pool.forEach(v => {
         if (!v || !v.id || seen.has(v.id)) return;
+        const blob = `${v.category_name || ''} ${v.cat_tag || ''} ${v.badge_label || ''}`.toLowerCase();
+        if (activeCat.toLowerCase() !== 'breakout' && !blob.includes(activeCat.toLowerCase())) return;
         seen.add(v.id);
-        const tag = (v.category_name || v.cat_tag || '').toLowerCase();
-        if (tag === activeCat.toLowerCase() || (activeCat === 'Breakout' && tag.includes('trending'))) items.push(v);
+        items.push(v);
       });
-      document.getElementById('cat-count').textContent = `${items.length} North American videos indexed in ${activeCat}`;
-      if (!items.length) {
-        document.getElementById('grid-all').innerHTML = `<p style="color:#a3a3a3;">No videos indexed in <strong>${activeCat}</strong> yet—check back after the next hourly scan!</p>`;
-        return;
-      }
-      document.getElementById('sec-top').style.display = 'block';
-      document.getElementById('grid-top').innerHTML = items.slice(0, 10).map((v, i) => card(v, 'top-' + i)).join('');
-
-      const rising = items.filter(v => v.sub_tag === 'Fast Rising' || (v.age || '').includes('m ago'));
-      if (rising.length) {
-        document.getElementById('sec-rising').style.display = 'block';
-        document.getElementById('grid-rising').innerHTML = rising.slice(0, 10).map((v, i) => card(v, 'ris-' + i)).join('');
-      }
-      const gems = items.filter(v => v.sub_tag === 'Hidden Gem' || (v.raw_boost || 0) >= 2.0);
-      if (gems.length) {
-        document.getElementById('sec-gems').style.display = 'block';
-        document.getElementById('grid-gems').innerHTML = gems.slice(0, 10).map((v, i) => card(v, 'gem-' + i)).join('');
-      }
-      document.getElementById('grid-all').innerHTML = items.map((v, i) => card(v, 'all-' + i)).join('');
+      document.getElementById('cat-sub').textContent = `${items.length.toLocaleString()} indexed North American videos in ${activeCat} — tap any card to open full-screen doom-scroll.`;
+      document.getElementById('cat-grid').innerHTML = items.slice(0, 160).map((v, i) => {
+        const uid = 'c-' + i;
+        store[uid] = v;
+        return `<div class="v-card" onclick="openTheater('${uid}')"><div class="thumb-wrap"><img loading="lazy" src="${getThumb(v)}" alt="" /><span class="cat-pill">${v.category_name || v.cat_tag || activeCat}</span></div><div class="hover-panel"><div class="circle-row"><div class="c-btns"><button class="c-btn play" title="Watch" onclick="event.stopPropagation(); openTheater('${uid}')">▶</button><button class="c-btn" title="Watch" onclick="event.stopPropagation(); openTheater('${uid}')">⛶</button></div><button class="c-btn" title="Stats" onclick="event.stopPropagation(); openModal('${uid}')">⌄</button></div><div class="v-title">${v.title || ''}</div><div class="mini-line">${formatMiniStats(v)}</div></div></div>`;
+      }).join('');
     });
   </script>
 </body>
 </html>
+
